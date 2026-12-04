@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#d6382f">
+<meta name="theme-color" content="#c8102e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Refeições_IA">
@@ -13,9 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Refeições_IA</title>
 <style>
-:root{--bg:#e9eee1;--ink:#1c2a1f;--plate:#fbfaf5;--rim:#cfd8c2;--accent:#d6382f;--accent-ink:#fff;--muted:#5d6d5f;--line:#cdd6c3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a14;--ink:#e8efe3;--plate:#1e2a21;--rim:#33443a;--accent:#ff6a5e;--accent-ink:#1a0d0b;--muted:#9bad9f;--line:#2c3b31;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121a14;--ink:#e8efe3;--plate:#1e2a21;--rim:#33443a;--accent:#ff6a5e;--accent-ink:#1a0d0b;--muted:#9bad9f;--line:#2c3b31;color-scheme:dark}
+:root{--bg:#f6f5f3;--ink:#1a1a1a;--plate:#ffffff;--rim:#e4e1dc;--accent:#c8102e;--accent-ink:#fff;--muted:#6a6a6a;--line:#e4e1dc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--ink:#f0f0f0;--plate:#1d1d1d;--rim:#333333;--accent:#e63950;--accent-ink:#fff;--muted:#9a9a9a;--line:#2e2e2e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121212;--ink:#f0f0f0;--plate:#1d1d1d;--rim:#333333;--accent:#e63950;--accent-ink:#fff;--muted:#9a9a9a;--line:#2e2e2e;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -63,11 +63,26 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .cf .btn{width:auto;flex:1}
 .sec{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
 .btn:disabled{opacity:.4;cursor:default}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--plate);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;min-height:56px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.pane[hidden]{display:none}
+.gd{background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:12px;margin:10px 0}
+.card{background:var(--plate);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:8px}
+.big{font:700 26px/1.15 "Iowan Old Style",Palatino,Georgia,serif;margin:4px 0}
+.cd{font-size:22px;color:var(--accent);font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats div{background:var(--plate);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stats b{display:block;font-size:20px}.stats span{color:var(--muted);font-size:13px}
+.pos{color:#1d8a3e}.neg{color:var(--accent)}
+.row{display:flex;gap:6px}.row button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
 </style>
 </head>
 <body>
 <main>
+  <div class="pane" id="p0">
   <p class="hi" id="hi"></p>
+  <p class="gd" id="gd" hidden></p>
   <h1 id="ttl">O que jantar hoje?</h1>
   <div class="chips" id="filters" role="group" aria-label="Filtrar por tipo"></div>
   <div class="plate" aria-live="polite">
@@ -88,7 +103,26 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <button id="addBtn">Adicionar prato</button>
   </div>
   <p class="from" id="from"></p>
+  </div>
+  <div class="pane" id="p1" hidden>
+    <h1>Benfica</h1>
+    <section class="card"><div class="cm" id="nxd"></div><div class="big" id="nxt">Sem jogos na lista</div><div class="cd" id="cd">Adiciona o próximo jogo abaixo.</div></section>
+    <h2>Próximos jogos</h2><ul id="gl"></ul>
+    <div class="add"><input id="gO" placeholder="Adversário" maxlength="40"><input id="gD" type="datetime-local" aria-label="Data e hora"><button id="gAdd">Adicionar jogo</button></div>
+  </div>
+  <div class="pane" id="p2" hidden>
+    <h1>Apostas</h1>
+    <div class="stats" id="st"></div><p class="msg" id="lm"></p>
+    <div class="add"><input id="bG" placeholder="Jogo ou mercado"><input id="bO" inputmode="decimal" placeholder="Odd" style="flex:1 1 40%"><input id="bV" inputmode="decimal" placeholder="Valor (€)" style="flex:1 1 40%"><button id="bAdd">Registar aposta</button></div>
+    <h2>Registo</h2><ul id="bl"></ul>
+    <h2>Calculadora</h2>
+    <div class="add"><input id="cO" placeholder="Odds (ex: 1.8 2.1 1.5)"><input id="cS" inputmode="decimal" placeholder="Valor (€)"></div><p class="msg" id="cR"></p>
+    <h2>Limite mensal</h2>
+    <div class="add"><input id="lim" inputmode="decimal" placeholder="€ por mês (0 = sem limite)"><button id="limB">Guardar</button></div>
+    <p class="from">Jogo responsável: aposta só o que podes perder. Linha Vida (SICAD): 1414.</p>
+  </div>
 </main>
+<nav><button id="t0" aria-selected="true">Refeições</button><button id="t1" aria-selected="false">Benfica</button><button id="t2" aria-selected="false">Apostas</button></nav>
 <section id="cook" hidden role="dialog" aria-modal="true" aria-label="Receita">
   <div class="ch"><div><div class="cn" id="cName"></div><div class="cm" id="cMeta"></div></div><button class="x" id="cClose" aria-label="Fechar receita">×</button></div>
   <div class="bar"><i id="cBar"></i></div>
@@ -107,7 +141,7 @@ const DEFAULTS = [
   ["Bifanas no pão","conforto"],["Risotto de cogumelos","especial"],["Wrap de frango e abacate","rápido"],
   ["Caldo verde com broa","conforto"],["Salmão no forno com brócolos","saudável"],["Lasanha de espinafres","especial"]
 ];
-let S = {meals: DEFAULTS.map(([n,t]) => ({n,t})), recent: []};
+let S = {meals: DEFAULTS.map(([n,t]) => ({n,t})), recent: [], games: [], bets: [], limit: 0};
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) { const o = JSON.parse(raw); if (o && Array.isArray(o.meals)) S = Object.assign(S, o); }
@@ -126,9 +160,9 @@ if (FROM) $("from").textContent = "Uma prenda de " + FROM + " 🎁";
 
 function renderFilters(){
   const box = $("filters"); box.textContent = "";
-  ["todos", ...TAGS].forEach(t => {
+  ["todos", "jogo", ...TAGS].forEach(t => {
     const b = document.createElement("button");
-    b.className = "chip"; b.textContent = t;
+    b.className = "chip"; b.textContent = t === "jogo" ? "ver o jogo" : t;
     b.setAttribute("aria-pressed", String(t === filter));
     b.onclick = () => { filter = t; renderFilters(); };
     box.appendChild(b);
@@ -152,7 +186,7 @@ function renderList(){
   });
 }
 function pick(){
-  const byTag = S.meals.filter(m => filter === "todos" || m.t === filter);
+  const byTag = S.meals.filter(m => filter === "todos" || (filter === "jogo" ? GAME.includes(m.n) : m.t === filter));
   const notCur = byTag.filter(m => !cur || m.n !== cur.n);
   let pool = notCur.filter(m => !S.recent.includes(m.n));
   if (!pool.length) pool = notCur;
@@ -239,6 +273,54 @@ $("cPrev").onclick = () => { if (pi > 0) { pi--; drawPage(); } };
 $("cNext").onclick = () => { if (pi < pages.length - 1) { pi++; drawPage(); } else closeCook(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("cook").hidden) closeCook(); });
 
+const GAME = ["Francesinha","Bifanas no pão","Tosta mista e sopa","Wrap de frango e abacate"];
+const num = s => parseFloat(String(s).replace(",", "."));
+const eur = x => x.toLocaleString("pt-PT", {style: "currency", currency: "EUR"});
+function mk(tag, txt, cls){ const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
+function tab(i){ for (let k = 0; k < 3; k++) { $("p" + k).hidden = k !== i; $("t" + k).setAttribute("aria-selected", String(k === i)); } if (i === 1) drawGames(); if (i === 2) drawBets(); window.scrollTo(0, 0); }
+[0,1,2].forEach(i => { $("t" + i).onclick = () => tab(i); });
+function upcoming(){ const n = Date.now(); return S.games.filter(g => new Date(g.d).getTime() > n - 3 * 36e5).sort((a, b) => new Date(a.d) - new Date(b.d)); }
+function gameDay(){
+  const g = upcoming()[0]; if (!g) return; const t = new Date(g.d);
+  if (t.toDateString() === new Date().toDateString()) { filter = "jogo"; const e = $("gd"); e.hidden = false;
+    e.textContent = "Dia de jogo: Benfica x " + g.o + " às " + t.toLocaleTimeString("pt-PT", {hour: "2-digit", minute: "2-digit"}) + ". Sugeri pratos para ver o jogo."; }
+}
+function drawGames(){
+  const u = upcoming(), g = u[0], ul = $("gl"); ul.textContent = "";
+  if (g) { const ms = new Date(g.d) - Date.now();
+    $("nxt").textContent = "Benfica x " + g.o;
+    $("nxd").textContent = new Date(g.d).toLocaleString("pt-PT", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"});
+    $("cd").textContent = ms < 0 ? "A decorrer" : Math.floor(ms / 864e5) + " d " + Math.floor(ms % 864e5 / 36e5) + " h " + Math.floor(ms % 36e5 / 6e4) + " min";
+  } else { $("nxt").textContent = "Sem jogos na lista"; $("nxd").textContent = ""; $("cd").textContent = "Adiciona o próximo jogo abaixo."; }
+  u.forEach(x => { const li = mk("li"); li.append(mk("span", "Benfica x " + x.o, "n"), mk("small", new Date(x.d).toLocaleString("pt-PT", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})));
+    const b = mk("button", "×", "del"); b.setAttribute("aria-label", "Remover jogo"); b.onclick = () => { S.games = S.games.filter(y => y !== x); save(); drawGames(); }; li.appendChild(b); ul.appendChild(li); });
+}
+$("gAdd").onclick = () => { const o = $("gO").value.trim(), t = $("gD").value; if (!o || !t) return; S.games.push({o, d: t}); save(); $("gO").value = ""; $("gD").value = ""; drawGames(); };
+const pl = b => b.r === "g" ? b.v * (b.o - 1) : b.r === "p" ? -b.v : 0;
+function drawBets(){
+  const B = S.bets, done = B.filter(b => b.r !== "?"), prof = done.reduce((s, b) => s + pl(b), 0), st = done.reduce((s, b) => s + b.v, 0), w = done.filter(b => b.r === "g").length;
+  const mo = new Date().toISOString().slice(0, 7), spent = B.filter(b => b.d.slice(0, 7) === mo).reduce((s, b) => s + b.v, 0);
+  const box = $("st"); box.textContent = "";
+  [["Lucro", eur(prof), prof >= 0 ? "pos" : "neg"], ["Apostado", eur(st), ""], ["Acertos", done.length ? Math.round(w / done.length * 100) + " %" : "0 %", ""], ["Retorno", st ? Math.round(prof / st * 100) + " %" : "0 %", prof >= 0 ? "pos" : "neg"]]
+    .forEach(([l, v, c]) => { const t = mk("div"); t.append(mk("b", v, c), mk("span", l)); box.appendChild(t); });
+  $("lm").textContent = S.limit > 0 ? "Este mês: " + eur(spent) + " de " + eur(S.limit) + (spent > S.limit ? ". Limite ultrapassado." : ".") : "Este mês: " + eur(spent) + ". Sem limite definido.";
+  const ul = $("bl"); ul.textContent = "";
+  B.forEach(b => { const li = mk("li"); li.style.flexWrap = "wrap";
+    const t = mk("span", b.g, "n"), s = mk("small", "@" + b.o + " · " + eur(b.v) + (b.r === "?" ? " · pendente" : b.r === "g" ? " · +" + eur(pl(b)) : " · -" + eur(b.v)));
+    const r = mk("div", null, "row"); [["g", "Ganha"], ["p", "Perdida"]].forEach(([k, n]) => { const x = mk("button", n); x.onclick = () => { b.r = k; save(); drawBets(); }; r.appendChild(x); });
+    const x = mk("button", "×"); x.setAttribute("aria-label", "Remover aposta"); x.onclick = () => { S.bets = S.bets.filter(y => y !== b); save(); drawBets(); }; r.appendChild(x);
+    li.append(t, s, r); ul.appendChild(li); });
+}
+$("bAdd").onclick = () => { const g = $("bG").value.trim(), o = num($("bO").value), v = num($("bV").value); if (!g || !(o > 1) || !(v > 0)) return; S.bets.unshift({g, o, v, r: "?", d: new Date().toISOString()}); save(); ["bG", "bO", "bV"].forEach(i => { $(i).value = ""; }); drawBets(); };
+$("limB").onclick = () => { S.limit = Math.max(0, num($("lim").value) || 0); save(); drawBets(); };
+function calc(){
+  const os = $("cO").value.replace(/,/g, ".").split(/[\s;]+/).map(parseFloat).filter(x => x > 1), v = num($("cS").value) || 0;
+  if (!os.length) { $("cR").textContent = ""; return; }
+  const t = os.reduce((a, b) => a * b, 1);
+  $("cR").textContent = "Odd total " + t.toFixed(2) + " · probabilidade implícita " + (100 / t).toFixed(1) + " %" + (v ? " · ganho potencial " + eur(v * t) + " (lucro " + eur(v * (t - 1)) + ")" : "");
+}
+$("cO").oninput = calc; $("cS").oninput = calc;
+gameDay();
 renderFilters(); renderList();
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
 </script>
