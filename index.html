@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Refeições_IA</title>
 <style>
 :root{--bg:#e9eee1;--ink:#1c2a1f;--plate:#fbfaf5;--rim:#cfd8c2;--accent:#d6382f;--accent-ink:#fff;--muted:#5d6d5f;--line:#cdd6c3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -239,6 +240,7 @@ $("cNext").onclick = () => { if (pi < pages.length - 1) { pi++; drawPage(); } el
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("cook").hidden) closeCook(); });
 
 renderFilters(); renderList();
+if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
 </script>
 </body>
 </html>
