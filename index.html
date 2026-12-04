@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#d6382f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Refeições_IA">
@@ -13,40 +13,88 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Refeições_IA</title>
 <style>
-:root{--bg:#f6f5f3;--ink:#1a1a1a;--plate:#ffffff;--rim:#e4e1dc;--accent:#c8102e;--accent-ink:#fff;--muted:#6a6a6a;--line:#e4e1dc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--ink:#f0f0f0;--plate:#1d1d1d;--rim:#333333;--accent:#e63950;--accent-ink:#fff;--muted:#9a9a9a;--line:#2e2e2e;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121212;--ink:#f0f0f0;--plate:#1d1d1d;--rim:#333333;--accent:#e63950;--accent-ink:#fff;--muted:#9a9a9a;--line:#2e2e2e;color-scheme:dark}
+:root{--bg:#e9eee1;--ink:#1c2a1f;--plate:#fbfaf5;--rim:#cfd8c2;--accent:#d6382f;--accent-ink:#fff;--muted:#5d6d5f;--line:#cdd6c3;--fav:#d6382f;--card:#ffffffee;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a14;--ink:#e8efe3;--plate:#1e2a21;--rim:#33443a;--accent:#ff6a5e;--accent-ink:#1a0d0b;--muted:#9bad9f;--line:#2c3b31;--card:#2a3a2f}}
+:root[data-theme="dark"]{--bg:#121a14;--ink:#e8efe3;--plate:#1e2a21;--rim:#33443a;--accent:#ff6a5e;--accent-ink:#1a0d0b;--muted:#9bad9f;--line:#2c3b31;--card:#2a3a2f}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:460px;margin:0 auto;padding:24px 20px 40px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .3s,color .3s}
+main{max-width:480px;margin:0 auto;padding:24px 20px 120px}
 .hi{margin:0;color:var(--muted);font-size:15px}
 h1{margin:2px 0 18px;font:700 30px/1.1 "Iowan Old Style",Palatino,Georgia,serif}
 h2{margin:36px 0 10px;font:700 20px/1.2 "Iowan Old Style",Palatino,Georgia,serif}
+h3{margin:24px 0 8px;font:600 16px/1.3 "Iowan Old Style",Palatino,Georgia,serif;color:var(--muted)}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;transition:.15s}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.plate{width:min(82vw,330px);aspect-ratio:1;margin:26px auto 22px;border-radius:50%;background:var(--plate);border:14px solid var(--rim);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;gap:8px}
-.dish{font:700 clamp(24px,8vw,34px)/1.1 "Iowan Old Style",Palatino,Georgia,serif;overflow-wrap:anywhere}
+.chip.small{padding:6px 10px;font-size:13px}
+
+.plate{width:min(86vw,350px);aspect-ratio:1;margin:26px auto 22px;border-radius:50%;background:var(--plate);border:14px solid var(--rim);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;gap:8px;box-shadow:0 4px 24px #0000001a}
+.dish{font:700 clamp(24px,8vw,36px)/1.1 "Iowan Old Style",Palatino,Georgia,serif;overflow-wrap:anywhere}
 .dish.empty{font-weight:400;font-style:italic;color:var(--muted);font-size:22px}
-.tag{font-size:14px;color:var(--muted);min-height:20px}
-.btn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;font:inherit;font-weight:600;font-size:17px;cursor:pointer}
+.tag{font-size:14px;color:var(--muted);min-height:20px;display:flex;align-items:center;gap:6px}
+.tag .fav-badge{font-size:12px}
+
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;font:inherit;font-weight:600;font-size:17px;cursor:pointer;transition:.15s}
 .go{background:var(--accent);color:var(--accent-ink)}
+.go:active{transform:scale(.98)}
 .ok{margin-top:10px;background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
 .ok[hidden]{display:none}
 .msg{min-height:24px;margin:10px 0 0;text-align:center;color:var(--muted);font-size:15px}
+
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
-li span.n{flex:1}
-li small{color:var(--muted);font-size:13px}
-.del{border:0;background:transparent;color:var(--muted);font-size:24px;line-height:1;width:44px;height:44px;cursor:pointer;border-radius:10px}
+li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:none}
+li span.n{flex:1;font-size:16px}
+li small{color:var(--muted);font-size:13px;white-space:nowrap}
+.del{border:0;background:transparent;color:var(--muted);font-size:24px;line-height:1;width:44px;height:44px;cursor:pointer;border-radius:10px;transition:.15s}
+.del:hover{background:var(--line);color:var(--accent)}
+.fav-btn{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;width:44px;height:44px;cursor:pointer;border-radius:10px;transition:.15s}
+.fav-btn[aria-pressed="true"]{color:var(--fav)}
+.fav-btn:hover{background:var(--line)}
+
 .add{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .add input,.add select,.add textarea{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--plate);color:var(--ink);min-height:48px}
-.add input,.add textarea{flex:1 1 100%}.add textarea{resize:vertical}
+.add input:focus,.add select:focus,.add textarea:focus{outline:3px solid var(--accent);outline-offset:2px}
+.add input,.add textarea{flex:1 1 100%}
+.add textarea{resize:vertical;min-height:72px}
 .add select{flex:1}
 .add button{flex:1;min-height:48px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;cursor:pointer}
+.add button:active{transform:scale(.98)}
+
+.search-box{margin:16px 0;position:relative}
+.search-box input{width:100%;padding:14px 48px 14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--plate);color:var(--ink);font:inherit;font-size:16px}
+.search-box input:focus{outline:3px solid var(--accent);outline-offset:2px}
+.search-box .clear{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;padding:4px}
+
+.quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:20px 0}
+.quick-btn{padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--plate);color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+.quick-btn:active{transform:scale(.98)}
+.quick-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.shopping-list{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin:20px 0;display:none}
+.shopping-list.open{display:block}
+.shopping-list h3{margin-top:0}
+.shopping-list ul{margin:0;padding-left:20px}
+.shopping-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border:none}
+.shopping-list input[type="checkbox"]{width:20px;height:20px;accent-color:var(--accent)}
+.shopping-list .actions{display:flex;gap:8px;margin-top:12px}
+.shopping-list .btn{width:auto;flex:1;min-height:44px;font-size:15px}
+
+.timer-panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin:20px 0;display:none}
+.timer-panel.open{display:block}
+.timer-panel h3{margin-top:0;display:flex;align-items:center;justify-content:space-between}
+.timer-display{font:700 48px/1 "Iowan Old Style",Palatino,Georgia,serif;text-align:center;font-variant-numeric:tabular-nums}
+.timer-controls{display:flex;gap:8px;margin-top:12px}
+.timer-controls .btn{width:auto;flex:1;min-height:48px}
+.timer-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.timer-preset{padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--plate);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.timer-preset:active{transform:scale(.98)}
+
 .from{margin-top:32px;text-align:center;color:var(--muted);font-size:14px}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
 #cook{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(16px + env(safe-area-inset-bottom,0px))}
 #cook[hidden]{display:none}
 .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;max-width:460px;width:100%;margin:0 auto}
@@ -59,32 +107,36 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .cs{color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:13px;margin-bottom:12px}
 .ct{font:400 clamp(22px,6.4vw,28px)/1.3 "Iowan Old Style",Palatino,Georgia,serif}
 .cb li{padding:12px 0;font-size:18px}
+.cb ul{padding-left:20px}
+.cb ul li{padding:6px 0;font-size:16px;border:none;display:list-item}
 .cf{display:flex;gap:10px;padding-top:14px;max-width:460px;width:100%;margin:0 auto}
 .cf .btn{width:auto;flex:1}
 .sec{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
 .btn:disabled{opacity:.4;cursor:default}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--plate);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;min-height:56px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
-nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
-.pane[hidden]{display:none}
-.gd{background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:12px;margin:10px 0}
-.card{background:var(--plate);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:8px}
-.big{font:700 26px/1.15 "Iowan Old Style",Palatino,Georgia,serif;margin:4px 0}
-.cd{font-size:22px;color:var(--accent);font-weight:700}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stats div{background:var(--plate);border:1px solid var(--line);border-radius:12px;padding:12px}
-.stats b{display:block;font-size:20px}.stats span{color:var(--muted);font-size:13px}
-.pos{color:#1d8a3e}.neg{color:var(--accent)}
-.row{display:flex;gap:6px}.row button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
+
+.share-btn{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;padding:8px;border-radius:10px}
+.share-btn:hover{background:var(--line);color:var(--ink)}
+
+@media (max-width:420px){
+  .quick-actions{grid-template-columns:1fr}
+  .timer-presets{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 </head>
 <body>
 <main>
-  <div class="pane" id="p0">
   <p class="hi" id="hi"></p>
-  <p class="gd" id="gd" hidden></p>
   <h1 id="ttl">O que jantar hoje?</h1>
+
+  <div class="toolbar">
+    <button class="chip small" id="btnAll" aria-pressed="true">Todos</button>
+    <button class="chip small" id="btnMains" aria-pressed="false">Pratos</button>
+    <button class="chip small" id="btnDesserts" aria-pressed="false">Sobremesas</button>
+    <button class="chip small" id="btnFavs" aria-pressed="false">Favoritos ❤️</button>
+  </div>
+
   <div class="chips" id="filters" role="group" aria-label="Filtrar por tipo"></div>
+
   <div class="plate" aria-live="polite">
     <div class="dish empty" id="dish">Toca no botão e deixa a sorte decidir.</div>
     <div class="tag" id="tag"></div>
@@ -94,62 +146,170 @@ nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 va
   <button class="btn ok" id="ok" hidden>Vou fazer este</button>
   <p class="msg" id="msg"></p>
 
+  <div class="quick-actions">
+    <button class="quick-btn primary" id="shoppingBtn">🛒 Lista de compras</button>
+    <button class="quick-btn" id="timerBtn">⏱ Temporizador</button>
+    <button class="quick-btn" id="randomMealBtn">🎲 Sortear prato principal</button>
+    <button class="quick-btn" id="randomDessertBtn">🍮 Sortear sobremesa</button>
+  </div>
+
+  <div class="search-box">
+    <input type="search" id="searchInput" placeholder="Pesquisar prato ou ingrediente..." aria-label="Pesquisar">
+    <button class="clear" id="searchClear" hidden aria-label="Limpar pesquisa">×</button>
+  </div>
+
+  <section class="shopping-list" id="shoppingList" aria-label="Lista de compras">
+    <h3>🛒 Lista de compras</h3>
+    <ul id="shoppingItems"></ul>
+    <div class="actions">
+      <button class="btn sec" id="clearShopping">Limpar</button>
+      <button class="btn go" id="shareShopping">Partilhar</button>
+    </div>
+  </section>
+
+  <section class="timer-panel" id="timerPanel" aria-label="Temporizador de cozinha">
+    <h3>
+      ⏱ Temporizador
+      <button class="x" id="timerClose" aria-label="Fechar temporizador">×</button>
+    </h3>
+    <div class="timer-display" id="timerDisplay">00:00</div>
+    <div class="timer-controls">
+      <button class="btn sec" id="timerStart">Iniciar</button>
+      <button class="btn sec" id="timerPause" hidden>Pausar</button>
+      <button class="btn sec" id="timerReset">Reset</button>
+    </div>
+    <div class="timer-presets">
+      <button class="timer-preset" data-sec="300">5 min</button>
+      <button class="timer-preset" data-sec="600">10 min</button>
+      <button class="timer-preset" data-sec="900">15 min</button>
+      <button class="timer-preset" data-sec="1200">20 min</button>
+      <button class="timer-preset" data-sec="1800">30 min</button>
+      <button class="timer-preset" data-sec="3600">1 h</button>
+    </div>
+  </section>
+
   <h2>As tuas receitas</h2>
   <ul id="list"></ul>
   <div class="add">
-    <input id="newName" type="text" placeholder="Novo prato, por exemplo: Risotto de cogumelos" maxlength="60" aria-label="Nome do novo prato">
+    <input id="newName" type="text" placeholder="Novo prato, por exemplo: Arroz de marisco" maxlength="60" aria-label="Nome do novo prato">
     <textarea id="newSteps" rows="3" placeholder="Receita (opcional): escreve um passo por linha" aria-label="Passos da receita"></textarea>
     <select id="newTag" aria-label="Tipo de prato"></select>
     <button id="addBtn">Adicionar prato</button>
   </div>
   <p class="from" id="from"></p>
-  </div>
-  <div class="pane" id="p1" hidden>
-    <h1>Benfica</h1>
-    <section class="card"><div class="cm" id="nxd"></div><div class="big" id="nxt">Sem jogos na lista</div><div class="cd" id="cd">Adiciona o próximo jogo abaixo.</div></section>
-    <h2>Próximos jogos</h2><ul id="gl"></ul>
-    <div class="add"><input id="gO" placeholder="Adversário" maxlength="40"><input id="gD" type="datetime-local" aria-label="Data e hora"><button id="gAdd">Adicionar jogo</button></div>
-  </div>
-  <div class="pane" id="p2" hidden>
-    <h1>Apostas</h1>
-    <div class="stats" id="st"></div><p class="msg" id="lm"></p>
-    <div class="add"><input id="bG" placeholder="Jogo ou mercado"><input id="bO" inputmode="decimal" placeholder="Odd" style="flex:1 1 40%"><input id="bV" inputmode="decimal" placeholder="Valor (€)" style="flex:1 1 40%"><button id="bAdd">Registar aposta</button></div>
-    <h2>Registo</h2><ul id="bl"></ul>
-    <h2>Calculadora</h2>
-    <div class="add"><input id="cO" placeholder="Odds (ex: 1.8 2.1 1.5)"><input id="cS" inputmode="decimal" placeholder="Valor (€)"></div><p class="msg" id="cR"></p>
-    <h2>Limite mensal</h2>
-    <div class="add"><input id="lim" inputmode="decimal" placeholder="€ por mês (0 = sem limite)"><button id="limB">Guardar</button></div>
-    <p class="from">Jogo responsável: aposta só o que podes perder. Linha Vida (SICAD): 1414.</p>
-  </div>
 </main>
-<nav><button id="t0" aria-selected="true">Refeições</button><button id="t1" aria-selected="false">Benfica</button><button id="t2" aria-selected="false">Apostas</button></nav>
+
 <section id="cook" hidden role="dialog" aria-modal="true" aria-label="Receita">
-  <div class="ch"><div><div class="cn" id="cName"></div><div class="cm" id="cMeta"></div></div><button class="x" id="cClose" aria-label="Fechar receita">×</button></div>
+  <div class="ch">
+    <div>
+      <div class="cn" id="cName"></div>
+      <div class="cm" id="cMeta"></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="share-btn" id="shareRecipe" aria-label="Partilhar receita" title="Partilhar">⤳</button>
+      <button class="x" id="cClose" aria-label="Fechar receita">×</button>
+    </div>
+  </div>
   <div class="bar"><i id="cBar"></i></div>
-  <div class="cb"><div class="cs" id="cStep"></div><div id="cBody"></div></div>
-  <div class="cf"><button class="btn sec" id="cPrev">Anterior</button><button class="btn go" id="cNext">Seguinte</button></div>
+  <div class="cb">
+    <div class="cs" id="cStep"></div>
+    <div id="cBody"></div>
+  </div>
+  <div class="cf">
+    <button class="btn sec" id="cPrev">Anterior</button>
+    <button class="btn go" id="cNext">Seguinte</button>
+  </div>
 </section>
+
 <script>
 const NAME = "Bruno";
 const FROM = "Miguel";
-const KEY = "jantar-v1";
-const TAGS = ["rápido","saudável","conforto","especial"];
+const KEY = "jantar-v2";
+const FAV_KEY = "jantar-favs";
+const SHOPPING_KEY = "jantar-shopping";
+
+// Categorias organizadas por tipo
+const CATEGORIES = {
+  mains: ["rápido","saudável","conforto","especial","peixe","carne","vegetariano","sopa","entrada"],
+  desserts: ["doce tradicional","sobremesa rápida","sobremesa de forno","gelado","fruta"],
+  all: ["rápido","saudável","conforto","especial","peixe","carne","vegetariano","sopa","entrada","doce tradicional","sobremesa rápida","sobremesa de forno","gelado","fruta"]
+};
+
+const TAGS = CATEGORIES.all;
 const DEFAULTS = [
-  ["Bacalhau com natas","conforto"],["Omelete de cogumelos","rápido"],["Massa com atum e tomate","rápido"],
-  ["Arroz de pato","especial"],["Francesinha","conforto"],["Salada de grão com ovo","saudável"],
-  ["Tosta mista e sopa","rápido"],["Frango assado com batata-doce","conforto"],["Peixe grelhado com legumes","saudável"],
-  ["Bifanas no pão","conforto"],["Risotto de cogumelos","especial"],["Wrap de frango e abacate","rápido"],
-  ["Caldo verde com broa","conforto"],["Salmão no forno com brócolos","saudável"],["Lasanha de espinafres","especial"]
+  // Pratos principais tradicionais
+  ["Bacalhau com natas","conforto"],
+  ["Bacalhau à Brás","conforto"],
+  ["Bacalhau à Gomes de Sá","especial"],
+  ["Arroz de pato","especial"],
+  ["Arroz de marisco","especial"],
+  ["Arroz de tamboril","especial"],
+  ["Cozido à portuguesa","especial"],
+  ["Feijoada à transmontana","conforto"],
+  ["Francesinha","conforto"],
+  ["Leitão assado à Bairrada","especial"],
+  ["Robalo no sal","especial"],
+  ["Polvo à lagareiro","especial"],
+  ["Caldeirada de peixe","especial"],
+  ["Ameijoas à Bulhão Pato","entrada"],
+  ["Carne de porco à alentejana","conforto"],
+  ["Bifanas no pão","conforto"],
+  ["Frango assado com batata-doce","conforto"],
+  ["Peixe grelhado com legumes","saudável"],
+  ["Salmão no forno com brócolos","saudável"],
+  ["Salada de grão com ovo","saudável"],
+  ["Caldo verde com broa","sopa"],
+  ["Sopa de peixe","sopa"],
+  ["Canja de galinha","sopa"],
+  ["Omelete de cogumelos","rápido"],
+  ["Massa com atum e tomate","rápido"],
+  ["Tosta mista e sopa","rápido"],
+  ["Wrap de frango e abacate","rápido"],
+  ["Risotto de cogumelos","especial"],
+  ["Lasanha de espinafres","vegetariano"],
+  ["Empadão de carne","conforto"],
+  ["Pataniscas de bacalhau","entrada"],
+  // Sobremesas tradicionais
+  ["Pastel de nata","doce tradicional"],
+  ["Arroz doce","doce tradicional"],
+  ["Leite creme","doce tradicional"],
+  ["Pudim flan","doce tradicional"],
+  ["Baba de camelo","doce tradicional"],
+  ["Toucinho do céu","doce tradicional"],
+  ["Pão de ló","doce tradicional"],
+  ["Bolo de bolacha","sobremesa rápida"],
+  ["Mousse de chocolate","sobremesa rápida"],
+  ["Salada de fruta","fruta"],
+  ["Pêras ao vinho do Porto","doce tradicional"],
+  ["Rabanadas","doce tradicional"],
+  ["Sonhos de abóbora","doce tradicional"],
+  ["Aletria","doce tradicional"],
+  ["Tarte de amêndoa","doce tradicional"],
+  ["Queijadas de Sintra","doce tradicional"],
+  ["Travesseiros de Sintra","doce tradicional"],
 ];
-let S = {meals: DEFAULTS.map(([n,t]) => ({n,t})), recent: [], games: [], bets: [], limit: 0};
+
+let S = {meals: DEFAULTS.map(([n,t]) => ({n,t})), recent: []};
+let favs = new Set();
+let shoppingList = [];
+
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) { const o = JSON.parse(raw); if (o && Array.isArray(o.meals)) S = Object.assign(S, o); }
+  const favRaw = localStorage.getItem(FAV_KEY);
+  if (favRaw) { const f = JSON.parse(favRaw); if (Array.isArray(f)) favs = new Set(f); }
+  const shopRaw = localStorage.getItem(SHOPPING_KEY);
+  if (shopRaw) { const s = JSON.parse(shopRaw); if (Array.isArray(s)) shoppingList = s; }
 } catch (e) {}
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) {}
+  try { localStorage.setItem(SHOPPING_KEY, JSON.stringify(shoppingList)); } catch (e) {}
+}
 
 const $ = id => document.getElementById(id);
-let filter = "todos", cur = null;
+let filter = "todos", cur = null, viewMode = "all"; // all, mains, desserts, favs
 
 $("hi").textContent = NAME ? "Olá, " + NAME + "!" : "Olá!";
 const LUNCH = new Date().getHours() < 16;
@@ -160,48 +320,86 @@ if (FROM) $("from").textContent = "Uma prenda de " + FROM + " 🎁";
 
 function renderFilters(){
   const box = $("filters"); box.textContent = "";
-  ["todos", "jogo", ...TAGS].forEach(t => {
+  const tags = viewMode === "mains" ? CATEGORIES.mains : viewMode === "desserts" ? CATEGORIES.desserts : CATEGORIES.all;
+  ["todos", ...tags].forEach(t => {
     const b = document.createElement("button");
-    b.className = "chip"; b.textContent = t === "jogo" ? "ver o jogo" : t;
+    b.className = "chip"; b.textContent = t;
     b.setAttribute("aria-pressed", String(t === filter));
-    b.onclick = () => { filter = t; renderFilters(); };
+    b.onclick = () => { filter = t; renderFilters(); renderList(); };
     box.appendChild(b);
   });
+  // Update toolbar buttons
+  ["btnAll","btnMains","btnDesserts","btnFavs"].forEach(id => {
+    const active = (id === "btnAll" && viewMode==="all") || (id === "btnMains" && viewMode==="mains") || (id === "btnDesserts" && viewMode==="desserts") || (id === "btnFavs" && viewMode==="favs");
+    $(id).setAttribute("aria-pressed", active);
+  });
+  // Hide/show filter chips for favs
+  $("filters").style.display = viewMode === "favs" ? "none" : "flex";
 }
+
 function renderList(){
   const ul = $("list"); ul.textContent = "";
-  if (!S.meals.length) {
+  const search = $("searchInput").value.trim().toLowerCase();
+
+  let meals = S.meals;
+  if (viewMode === "mains") meals = meals.filter(m => CATEGORIES.mains.includes(m.t));
+  else if (viewMode === "desserts") meals = meals.filter(m => CATEGORIES.desserts.includes(m.t));
+  else if (viewMode === "favs") meals = meals.filter(m => favs.has(m.n));
+  if (filter !== "todos") meals = meals.filter(m => m.t === filter);
+  if (search) meals = meals.filter(m => m.n.toLowerCase().includes(search) || (m.t?.toLowerCase().includes(search)));
+
+  if (!meals.length) {
     const li = document.createElement("li");
-    li.textContent = "A lista está vazia. Adiciona o teu primeiro prato abaixo.";
-    ul.appendChild(li); return;
+    li.textContent = viewMode === "favs" ? "Nenhum favorito ainda. Carrega no ❤️ nas receitas." :
+                     search ? "Nenhum resultado para '" + search + "'." :
+                     "A lista está vazia. Adiciona o teu primeiro prato abaixo.";
+    ul.appendChild(li);
+    return;
   }
-  S.meals.forEach((m, i) => {
+  meals.forEach((m, i) => {
     const li = document.createElement("li");
+    const isFav = favs.has(m.n);
     const n = document.createElement("span"); n.className = "n"; n.textContent = m.n;
     const t = document.createElement("small"); t.textContent = m.t;
+    const favBtn = document.createElement("button"); favBtn.className = "fav-btn"; favBtn.setAttribute("aria-pressed", isFav); favBtn.textContent = isFav ? "❤️" : "🤍";
+    favBtn.onclick = (e) => { e.stopPropagation(); toggleFav(m.n); };
     const d = document.createElement("button"); d.className = "del"; d.textContent = "×";
     d.setAttribute("aria-label", "Remover " + m.n);
-    d.onclick = () => { S.meals.splice(i, 1); save(); renderList(); };
-    li.append(n, t, d); ul.appendChild(li);
+    d.onclick = (e) => { e.stopPropagation(); S.meals.splice(S.meals.findIndex(x => x.n === m.n), 1); save(); renderList(); updateShoppingFromFavs(); };
+    li.append(n, t, favBtn, d); ul.appendChild(li);
   });
 }
+
+function toggleFav(name){
+  if (favs.has(name)) favs.delete(name); else favs.add(name);
+  save(); renderList();
+}
+
 function pick(){
-  const byTag = S.meals.filter(m => filter === "todos" || (filter === "jogo" ? GAME.includes(m.n) : m.t === filter));
+  let pool = S.meals;
+  if (viewMode === "mains") pool = pool.filter(m => CATEGORIES.mains.includes(m.t));
+  else if (viewMode === "desserts") pool = pool.filter(m => CATEGORIES.desserts.includes(m.t));
+  else if (viewMode === "favs") pool = pool.filter(m => favs.has(m.n));
+
+  const byTag = pool.filter(m => filter === "todos" || m.t === filter);
   const notCur = byTag.filter(m => !cur || m.n !== cur.n);
-  let pool = notCur.filter(m => !S.recent.includes(m.n));
-  if (!pool.length) pool = notCur;
-  if (!pool.length) pool = byTag;
-  if (!pool.length) {
+  let notRecent = notCur.filter(m => !S.recent.includes(m.n));
+  if (!notRecent.length) notRecent = notCur;
+  if (!notRecent.length) notRecent = byTag;
+  if (!notRecent.length) {
     $("dish").className = "dish empty";
-    $("dish").textContent = "Não há pratos neste tipo. Adiciona um abaixo.";
+    $("dish").textContent = viewMode === "desserts" ? "Não há sobremesas neste tipo. Adiciona uma abaixo." :
+                            viewMode === "favs" ? "Nenhum favorito disponível." :
+                            "Não há pratos neste tipo. Adiciona um abaixo.";
     $("tag").textContent = ""; $("ok").hidden = true; $("rec").hidden = true; cur = null; return;
   }
-  cur = pool[Math.floor(Math.random() * pool.length)];
+  cur = notRecent[Math.floor(Math.random() * notRecent.length)];
   $("dish").className = "dish"; $("dish").textContent = cur.n;
-  $("tag").textContent = cur.t;
+  $("tag").innerHTML = cur.t + (favs.has(cur.n) ? ' <span class="fav-badge">❤️</span>' : "");
   $("ok").hidden = false; $("rec").hidden = !recipeOf(cur); $("msg").textContent = "";
   $("go").textContent = "Outra sugestão";
 }
+
 $("go").onclick = pick;
 $("ok").onclick = () => {
   if (!cur) return;
@@ -209,6 +407,12 @@ $("ok").onclick = () => {
   $("msg").textContent = "Boa escolha! Bom apetite.";
   $("ok").hidden = true; $("go").textContent = BTN;
 };
+
+$("btnAll").onclick = () => { viewMode = "all"; filter = "todos"; renderFilters(); renderList(); };
+$("btnMains").onclick = () => { viewMode = "mains"; filter = "todos"; renderFilters(); renderList(); };
+$("btnDesserts").onclick = () => { viewMode = "desserts"; filter = "todos"; renderFilters(); renderList(); };
+$("btnFavs").onclick = () => { viewMode = "favs"; filter = "todos"; renderFilters(); renderList(); };
+
 $("newTag").append(...TAGS.map(t => { const o = document.createElement("option"); o.value = t; o.textContent = t; return o; }));
 function addMeal(){
   const v = $("newName").value.trim();
@@ -220,29 +424,75 @@ function addMeal(){
 $("addBtn").onclick = addMeal;
 $("newName").addEventListener("keydown", e => { if (e.key === "Enter") addMeal(); });
 
+// Pesquisa
+$("searchInput").addEventListener("input", () => {
+  $("searchClear").hidden = !$("searchInput").value;
+  renderList();
+});
+$("searchClear").onclick = () => { $("searchInput").value = ""; $("searchClear").hidden = true; renderList(); };
+
+// Receitas completas expandidas
 const R = {
-"Bacalhau com natas":["45 min",["400 g de bacalhau demolhado e desfiado","3 batatas médias","1 cebola","2 dentes de alho","200 ml de natas","2 colheres de sopa de azeite","Noz-moscada, pimenta e salsa"],["Corta as batatas em cubos e coze-as em água com sal até ficarem quase macias. Escorre.","Refoga a cebola e o alho picados no azeite até ficarem translúcidos.","Junta o bacalhau e mexe durante 3 minutos. Acrescenta as batatas.","Verte as natas, tempera com pimenta e noz-moscada e deixa ao lume 5 minutos.","Passa para uma travessa e leva ao forno a 200 °C durante 15 minutos, até gratinar. Polvilha com salsa."]],
-"Omelete de cogumelos":["15 min",["4 ovos","200 g de cogumelos laminados","1 dente de alho","1 colher de sopa de manteiga","Sal, pimenta e salsa"],["Salteia os cogumelos com a manteiga e o alho em lume forte durante 5 minutos. Tempera e reserva.","Bate os ovos com sal e pimenta.","Aquece uma frigideira com um fio de azeite, deita os ovos e mexe nos primeiros 20 segundos.","Deixa fazer 2 minutos, coloca os cogumelos sobre metade, dobra e serve com salsa."]],
-"Massa com atum e tomate":["20 min",["200 g de massa","2 latas de atum","1 cebola","2 dentes de alho","400 g de tomate pelado","Azeite, orégãos, sal e pimenta"],["Coze a massa em água com sal, como indica a embalagem. Guarda uma chávena da água da cozedura.","Refoga a cebola e o alho picados em azeite durante 5 minutos.","Junta o tomate, tempera e deixa cozinhar 10 minutos.","Acrescenta o atum escorrido e os orégãos e mexe 2 minutos.","Mistura a massa no molho, com um pouco da água da cozedura, e serve."]],
-"Arroz de pato":["1 h 30",["2 coxas de pato","1/2 chouriço de carne","1 cebola","2 dentes de alho","1 folha de louro","200 g de arroz carolino","Sal e azeite"],["Coze o pato em água com sal, cebola, alho e louro durante 50 minutos. Reserva 500 ml de caldo.","Desfia a carne do pato, sem a pele.","Coze o arroz no caldo durante 12 minutos, até ficar quase pronto.","Mistura o pato desfiado e passa para um tabuleiro. Cobre com rodelas de chouriço.","Leva ao forno a 220 °C durante 15 minutos, até ficar dourado."]],
-"Francesinha":["1 h",["6 fatias de pão de forma","2 bifes pequenos","1 linguiça fumada","2 fatias de fiambre","6 fatias de queijo","2 ovos","1 cebola, 200 ml de polpa de tomate, 1 cerveja","Piri-piri e manteiga"],["Molho: refoga a cebola picada em manteiga, junta o tomate, a cerveja e o piri-piri. Deixa 20 minutos e tritura.","Grelha os bifes e a linguiça cortada ao meio.","Monta duas sandes: pão, fiambre, linguiça, pão, bife, pão. Cobre com queijo.","Leva ao forno a 200 °C durante 8 minutos, até o queijo derreter.","Frita os ovos, coloca-os por cima e rega tudo com o molho quente."]],
-"Salada de grão com ovo":["15 min",["1 lata de grão (400 g)","2 ovos","1 tomate","1/2 pepino","1/2 cebola roxa","Folhas verdes","Azeite, limão, sal e orégãos"],["Coze os ovos durante 9 minutos, arrefece-os em água fria e descasca.","Escorre e lava o grão.","Corta o tomate, o pepino e a cebola.","Mistura tudo com as folhas, tempera com azeite, sumo de limão, sal e orégãos.","Junta os ovos cortados em quartos e serve."]],
-"Tosta mista e sopa":["25 min",["4 fatias de pão","2 fatias de fiambre","4 fatias de queijo","Manteiga","2 batatas, 1 cenoura, 1 curgete, 1 cebola","600 ml de água, azeite e sal"],["Sopa: corta os legumes e coze-os na água com sal durante 15 minutos.","Junta um fio de azeite e tritura até ficar cremosa.","Tostas: monta o pão com fiambre e queijo e barra o exterior com manteiga.","Grelha numa frigideira 2 a 3 minutos de cada lado, até dourar.","Serve a sopa bem quente com as tostas."]],
-"Frango assado com batata-doce":["1 h",["4 coxas de frango","2 batatas-doces","3 dentes de alho","1 colher de chá de colorau","Sumo de 1/2 limão","Azeite, sal, pimenta e alecrim"],["Pré-aquece o forno a 200 °C.","Tempera o frango com alho picado, colorau, limão, sal, pimenta e azeite.","Corta a batata-doce em cubos e espalha num tabuleiro com azeite e sal.","Coloca o frango por cima, com alecrim.","Assa durante 45 a 50 minutos, virando o frango a meio."]],
-"Peixe grelhado com legumes":["30 min",["2 filetes de dourada","1 curgete","1 pimento","1 cenoura","1 dente de alho","1 limão, azeite e sal"],["Tempera o peixe com sal e sumo de limão e deixa repousar 10 minutos.","Corta os legumes em tiras e salteia com azeite e alho durante 8 minutos.","Grelha o peixe numa frigideira bem quente, 3 a 4 minutos de cada lado.","Serve com os legumes, um fio de azeite e uma rodela de limão."]],
-"Bifanas no pão":["40 min",["400 g de lombo de porco em fatias finas","3 dentes de alho","1 folha de louro","1 colher de sopa de colorau","150 ml de vinho branco","4 pães","Sal, azeite e piri-piri"],["Mistura a carne com alho, colorau, louro, sal e vinho. Deixa marinar 30 minutos (ou mais, no frigorífico).","Aquece azeite numa frigideira e frita as bifanas 2 minutos de cada lado.","Junta a marinada e cozinha 10 minutos, até o molho reduzir.","Serve no pão, com o molho por cima e piri-piri a gosto."]],
-"Risotto de cogumelos":["40 min",["160 g de arroz arbóreo","250 g de cogumelos","1 cebola","1 litro de caldo de legumes quente","100 ml de vinho branco","40 g de parmesão","1 colher de sopa de manteiga e azeite"],["Salteia os cogumelos em azeite durante 5 minutos e reserva.","Refoga a cebola picada, junta o arroz e mexe 2 minutos.","Acrescenta o vinho e deixa evaporar.","Vai juntando o caldo, uma concha de cada vez, mexendo, durante cerca de 18 minutos.","Fora do lume, junta os cogumelos, a manteiga e o parmesão. Deixa descansar 2 minutos."]],
-"Wrap de frango e abacate":["15 min",["2 tortilhas","200 g de peito de frango em tiras","1 abacate","1 tomate","Folhas de alface","2 colheres de sopa de iogurte grego","Limão, colorau e sal"],["Tempera o frango com colorau e sal e grelha durante 6 minutos.","Esmaga o abacate com limão e sal.","Barra as tortilhas com o abacate e o iogurte.","Coloca o frango, o tomate e a alface e enrola bem."]],
-"Caldo verde com broa":["35 min",["3 batatas","1 cebola","1 dente de alho","1 litro de água","150 g de couve galega em tiras finas","2 colheres de sopa de azeite","Chouriço e broa"],["Coze as batatas, a cebola e o alho na água com sal durante 20 minutos.","Tritura com o azeite e leva novamente a ferver.","Junta a couve e deixa cozer 5 minutos.","Serve com rodelas de chouriço e uma fatia de broa."]],
-"Salmão no forno com brócolos":["25 min",["2 postas de salmão","1 brócolo","2 colheres de sopa de azeite","1 limão","1 dente de alho","Sal, pimenta e endro"],["Pré-aquece o forno a 200 °C.","Coloca os brócolos em ramos num tabuleiro, com azeite e sal, e leva ao forno 10 minutos.","Junta o salmão temperado com sal, pimenta, alho e limão.","Assa mais 12 minutos e serve com endro."]],
-"Lasanha de espinafres":["1 h",["250 g de espinafres","250 g de requeijão","400 g de molho de tomate","6 folhas de lasanha","150 g de mozzarella ralada","Noz-moscada e sal"],["Salteia os espinafres até murcharem, escorre e pica. Mistura com o requeijão, noz-moscada e sal.","Num pirex, alterna camadas de molho, folhas de lasanha e a mistura de espinafres.","Termina com molho e mozzarella.","Leva ao forno a 180 °C: 20 minutos tapado e 15 minutos destapado.","Deixa descansar 10 minutos antes de servir."]]
+  // ===== PRATOS PRINCIPAIS =====
+  "Bacalhau com natas":["45 min",["400 g de bacalhau demolhado e desfiado","3 batatas médias","1 cebola","2 dentes de alho","200 ml de natas","2 colheres de sopa de azeite","Noz-moscada, pimenta e salsa"],["Corta as batatas em cubos e coze-as em água com sal até ficarem quase macias. Escorre.","Refoga a cebola e o alho picados no azeite até ficarem translúcidos.","Junta o bacalhau e mexe durante 3 minutos. Acrescenta as batatas.","Verte as natas, tempera com pimenta e noz-moscada e deixa ao lume 5 minutos.","Passa para uma travessa e leva ao forno a 200 °C durante 15 minutos, até gratinar. Polvilha com salsa."]],
+  "Bacalhau à Brás":["30 min",["400 g de bacalhau demolhado e desfiado","4 batatas médias","1 cebola","2 dentes de alho","6 ovos","Azeite, salsa, azeitonas pretas"],["Corta as batatas em palha fina e frita em óleo quente. Escorre em papel absorvente.","Refoga a cebola e o alho em azeite. Junta o bacalhau e mexe bem.","Adiciona as batatas fritas e envolve.","Bate os ovos com sal e pimenta, verte sobre o preparado e mexe rapidamente até os ovos coagularem levemente.","Polvilha com salsa picada e serve com azeitonas."]],
+  "Bacalhau à Gomes de Sá":["50 min",["500 g de bacalhau demolhado","4 batatas médias","2 cebolas","3 dentes de alho","Azeite q.b.","Ovos cozidos, salsa, azeitonas"],["Coze o bacalhau em água 10 min. Lasca-o, retirando peles e espinhas.","Corta as batatas em cubos e coze em água com sal.","Refoga as cebolas às rodelas e o alho em muito azeite até ficarem macios.","Junta o bacalhau e as batatas, envolve bem.","Transfere para travessa, decora com ovos cozidos às rodelas, salsa e azeitonas."]],
+  "Arroz de pato":["1 h 30",["2 coxas de pato","1/2 chouriço de carne","1 cebola","2 dentes de alho","1 folha de louro","200 g de arroz carolino","Sal e azeite"],["Coze o pato em água com sal, cebola, alho e louro durante 50 minutos. Reserva 500 ml de caldo.","Desfia a carne do pato, sem a pele.","Coze o arroz no caldo durante 12 minutos, até ficar quase pronto.","Mistura o pato desfiado e passa para um tabuleiro. Cobre com rodelas de chouriço.","Leva ao forno a 220 °C durante 15 minutos, até ficar dourado."]],
+  "Arroz de marisco":["45 min",["300 g de arroz carolino","200 g de camarão","200 g de amêijoas","150 g de mexilhão","1 cebola","2 dentes de alho","1 pimento","Tomate, azeite, coentros, vinho branco"],["Refoga cebola, alho e pimento em azeite. Junta tomate triturado e cozinha 5 min.","Adiciona o arroz e mexe 1 min. Regar com vinho branco e deixa evaporar.","Vai juntando caldo de marisco (da cozedura do mexilhão/amêijoas) quente.","A meio, junta o marisco. Rectifica sal. Polvilha com coentros no fim."]],
+  "Arroz de tamboril":["40 min",["300 g de arroz carolino","400 g de tamboril","1 cebola","2 dentes de alho","1 pimento","Tomate, azeite, coentros, vinho branco"],["Faz um refogado com cebola, alho, pimento e tomate.","Junta o tamboril em cubos e deixa cozinhar 5 min.","Adiciona o arroz, mexe, rega com vinho e caldo de peixe quente.","Coze 12-15 min. Finaliza com coentros picados."]],
+  "Cozido à portuguesa":["2 h 30",["Orelha, pé e barriga de porco","Chouriço, farinheira, morcela","Costeletas de porco","Frango","Batatas, cenouras, couves, nabos, arroz","Feijão branco"],["Coze as carnes de porco em água com sal 1h30. Junta o frango e chouriços mais 30 min.","Retira as carnes. Coze os legumes e o arroz no caldo.","Serve tudo em travessas separadas com o caldo à parte."]],
+  "Feijoada à transmontana":["2 h",["500 g de feijão branco","Orelha, pé, barriga de porco","Chouriço, salpicão","1 cebola","2 dentes de alho","Louro, colorau"],["Demolha o feijão de véspera. Coze com as carnes de porco.","À parte, refoga cebola, alho, colorau. Junta às carnes e feijão.","Adiciona os enchidos e coze mais 20 min. Rectifica sal."]],
+  "Francesinha":["1 h",["6 fatias de pão de forma","2 bifes pequenos","1 linguiça fumada","2 fatias de fiambre","6 fatias de queijo","2 ovos","1 cebola, 200 ml de polpa de tomate, 1 cerveja","Piri-piri e manteiga"],["Molho: refoga a cebola picada em manteiga, junta o tomate, a cerveja e o piri-piri. Deixa 20 minutos e tritura.","Grelha os bifes e a linguiça cortada ao meio.","Monta duas sandes: pão, fiambre, linguiça, pão, bife, pão. Cobre com queijo.","Leva ao forno a 200 °C durante 8 minutos, até o queijo derreter.","Frita os ovos, coloca-os por cima e rega tudo com o molho quente."]],
+  "Leitão assado à Bairrada":["2 h",["1 leitão (4-5 kg)","Sal grosso, pimenta, colorau, alho, louro","Banha de porco"],["Tempera o leitão por dentro e fora com a pasta de temperos. Deixa 2h.","Assa em forno de lenha (ou 220°C) 1h30-2h, regando com banha.","Corta em pedaços e serve com batata frita e salada."]],
+  "Robalo no sal":["40 min",["1 robalo (1-1.5 kg)","2-3 kg de sal grosso","Claras de ovo","Limão, azeite"],["Mistura o sal com claras até ter consistência de areia molhada.","Forra tabuleiro com sal, coloca o peixe, cobre totalmente com sal.","Leva ao forno a 220°C 25-30 min. Parte a crosta, limpa o peixe.","Serve com azeite e limão."]],
+  "Polvo à lagareiro":["1 h 30",["1 polvo (1.5-2 kg)","Batatas pequenas","Muito azeite","Alho, louro, coentros"],["Coze o polvo em água com cebola e louro 45-60 min até tenro.","Coze as batatas com casca. Esmaga levemente.","Num tabuleiro, coloca polvo e batatas. Rega com muito azeite e alho laminado.","Forno 200°C 15 min. Polvilha com coentros."]],
+  "Caldeirada de peixe":["1 h",["Variados: pescada, tamboril, robalo, safio","Batatas, cebola, pimento, tomate","Azeite, alho, coentros, vinho branco"],["Em camadas: cebola, pimento, tomate, batatas, peixe. Repete.","Rega com azeite, alho, vinho branco e água.","Coze tapado 30-40 min em lume brando. Finaliza com coentros."]],
+  "Ameijoas à Bulhão Pato":["15 min",["1 kg de ameijoas","4 dentes de alho","1 molho de coentros","Azeite, vinho branco, limão"],["Lava bem as ameijoas. Refoga alho picado em azeite.","Junta as ameijoas e o vinho. Tapa e coze 5 min até abrirem.","Polvilha com coentros picados e sumo de limão."]],
+  "Carne de porco à alentejana":["1 h",["800 g de lombo de porco","200 g de ameijoas","Batatas fritas em cubos","Alho, louro, colorau, vinho branco, coentros"],["Marina a carne com alho, louro, colorau, vinho e sal 2h.","Frita a carne. À parte, abre as ameijoas com alho e coentros.","Junta a carne às ameijoas, envolve. Serve com batatas fritas."]],
+  "Bifanas no pão":["40 min",["400 g de lombo de porco em fatias finas","3 dentes de alho","1 folha de louro","1 colher de sopa de colorau","150 ml de vinho branco","4 pães","Sal, azeite e piri-piri"],["Mistura a carne com alho, colorau, louro, sal e vinho. Deixa marinar 30 minutos.","Aquece azeite numa frigideira e frita as bifanas 2 minutos de cada lado.","Junta a marinada e cozinha 10 minutos, até o molho reduzir.","Serve no pão, com o molho por cima e piri-piri a gosto."]],
+  "Frango assado com batata-doce":["1 h",["4 coxas de frango","2 batatas-doces","3 dentes de alho","1 colher de chá de colorau","Sumo de 1/2 limão","Azeite, sal, pimenta e alecrim"],["Pré-aquece o forno a 200 °C.","Tempera o frango com alho picado, colorau, limão, sal, pimenta e azeite.","Corta a batata-doce em cubos e espalha num tabuleiro com azeite e sal.","Coloca o frango por cima, com alecrim.","Assa durante 45 a 50 minutos, virando o frango a meio."]],
+  "Peixe grelhado com legumes":["30 min",["2 filetes de dourada","1 curgete","1 pimento","1 cenoura","1 dente de alho","1 limão, azeite e sal"],["Tempera o peixe com sal e sumo de limão e deixa repousar 10 minutos.","Corta os legumes em tiras e salteia com azeite e alho durante 8 minutos.","Grelha o peixe numa frigideira bem quente, 3 a 4 minutos de cada lado.","Serve com os legumes, um fio de azeite e uma rodela de limão."]],
+  "Salmão no forno com brócolos":["25 min",["2 postas de salmão","1 brócolo","2 colheres de sopa de azeite","1 limão","1 dente de alho","Sal, pimenta e endro"],["Pré-aquece o forno a 200 °C.","Coloca os brócolos em ramos num tabuleiro, com azeite e sal, e leva ao forno 10 minutos.","Junta o salmão temperado com sal, pimenta, alho e limão.","Assa mais 12 minutos e serve com endro."]],
+  "Salada de grão com ovo":["15 min",["1 lata de grão (400 g)","2 ovos","1 tomate","1/2 pepino","1/2 cebola roxa","Folhas verdes","Azeite, limão, sal e orégãos"],["Coze os ovos durante 9 minutos, arrefece-os em água fria e descasca.","Escorre e lava o grão.","Corta o tomate, o pepino e a cebola.","Mistura tudo com as folhas, tempera com azeite, sumo de limão, sal e orégãos.","Junta os ovos cortados em quartos e serve."]],
+  "Caldo verde com broa":["35 min",["3 batatas","1 cebola","1 dente de alho","1 litro de água","150 g de couve galega em tiras finas","2 colheres de sopa de azeite","Chouriço e broa"],["Coze as batatas, a cebola e o alho na água com sal durante 20 minutos.","Tritura com o azeite e leva novamente a ferver.","Junta a couve e deixa cozer 5 minutos.","Serve com rodelas de chouriço e uma fatia de broa."]],
+  "Sopa de peixe":["45 min",["Cabeças e espinhas de peixe","1 cebola","2 dentes de alho","1 pimento","Tomate, azeite","Água, coentros","Ovos escalfados (opcional)"],["Refoga cebola, alho, pimento e tomate em azeite.","Junta as espinhas, cobre com água, coze 30 min. Coa o caldo.","Rectifica sal. Pode escalfar ovos no caldo a ferver. Serve com coentros."]],
+  "Canja de galinha":["1 h 30",["1 galinha ou carcaças","1 cebola","2 cenouras","1 ramo de aipo","Arroz carolino","Hortelã, limão"],["Coze a galinha com cebola, cenoura, aipo, sal 1h.","Retira a carne, desfia. Coa o caldo.","Coze o arroz no caldo. Junta a carne, hortelã e gotas de limão."]],
+  "Omelete de cogumelos":["15 min",["4 ovos","200 g de cogumelos laminados","1 dente de alho","1 colher de sopa de manteiga","Sal, pimenta e salsa"],["Salteia os cogumelos com a manteiga e o alho em lume forte durante 5 minutos. Tempera e reserva.","Bate os ovos com sal e pimenta.","Aquece uma frigideira com um fio de azeite, deita os ovos e mexe nos primeiros 20 segundos.","Deixa fazer 2 minutos, coloca os cogumelos sobre metade, dobra e serve com salsa."]],
+  "Massa com atum e tomate":["20 min",["200 g de massa","2 latas de atum","1 cebola","2 dentes de alho","400 g de tomate pelado","Azeite, orégãos, sal e pimenta"],["Coze a massa em água com sal, como indica a embalagem. Guarda uma chávena da água da cozedura.","Refoga a cebola e o alho picados em azeite durante 5 minutos.","Junta o tomate, tempera e deixa cozinhar 10 minutos.","Acrescenta o atum escorrido e os orégãos e mexe 2 minutos.","Mistura a massa no molho, com um pouco da água da cozedura, e serve."]],
+  "Tosta mista e sopa":["25 min",["4 fatias de pão","2 fatias de fiambre","4 fatias de queijo","Manteiga","2 batatas, 1 cenoura, 1 curgete, 1 cebola","600 ml de água, azeite e sal"],["Sopa: corta os legumes e coze-os na água com sal durante 15 minutos.","Junta um fio de azeite e tritura até ficar cremosa.","Tostas: monta o pão com fiambre e queijo e barra o exterior com manteiga.","Grelha numa frigideira 2 a 3 minutos de cada lado, até dourar.","Serve a sopa bem quente com as tostas."]],
+  "Wrap de frango e abacate":["15 min",["2 tortilhas","200 g de peito de frango em tiras","1 abacate","1 tomate","Folhas de alface","2 colheres de sopa de iogurte grego","Limão, colorau e sal"],["Tempera o frango com colorau e sal e grelha durante 6 minutos.","Esmaga o abacate com limão e sal.","Barra as tortilhas com o abacate e o iogurte.","Coloca o frango, o tomate e a alface e enrola bem."]],
+  "Risotto de cogumelos":["40 min",["160 g de arroz arbóreo","250 g de cogumelos","1 cebola","1 litro de caldo de legumes quente","100 ml de vinho branco","40 g de parmesão","1 colher de sopa de manteiga e azeite"],["Salteia os cogumelos em azeite durante 5 minutos e reserva.","Refoga a cebola picada, junta o arroz e mexe 2 minutos.","Acrescenta o vinho e deixa evaporar.","Vai juntando o caldo, uma concha de cada vez, mexendo, durante cerca de 18 minutos.","Fora do lume, junta os cogumelos, a manteiga e o parmesão. Deixa descansar 2 minutos."]],
+  "Lasanha de espinafres":["1 h",["250 g de espinafres","250 g de requeijão","400 g de molho de tomate","6 folhas de lasanha","150 g de mozzarella ralada","Noz-moscada e sal"],["Salteia os espinafres até murcharem, escorre e pica. Mistura com o requeijão, noz-moscada e sal.","Num pirex, alterna camadas de molho, folhas de lasanha e a mistura de espinafres.","Termina com molho e mozzarella.","Leva ao forno a 180 °C: 20 minutos tapado e 15 minutos destapado.","Deixa descansar 10 minutos antes de servir."]],
+  "Empadão de carne":["1 h",["500 g de carne picada","1 cebola","2 dentes de alho","Tomate, vinho tinto","Purê de batata (1 kg batatas, leite, manteiga)","Queijo ralado"],["Refoga cebola, alho. Junta carne, tomate, vinho. Coze 20 min.","Faz purê cremoso. Num pirex, põe carne, cobre com purê e queijo.","Gratina 20 min a 200°C."]],
+  "Pataniscas de bacalhau":["30 min",["300 g de bacalhau demolhado","150 g de farinha","2 ovos","1 cebola","Salsa, pimenta","Óleo para fritar"],["Desfia o bacalhau. Faz polme com farinha, ovos, água, cebola, salsa.","Junta o bacalhau. Frita colheradas em óleo quente. Escorre em papel."]],
+
+  // ===== SOBREMESAS TRADICIONAIS =====
+  "Pastel de nata":["45 min",["Massa folhada","500 ml leite","200 g açúcar","40 g farinha","6 gemas","Casca de limão, pau de canela","Canela em pó"],["Faz o creme: leva leite, açúcar, farinha, casca limão, canela a engrossar.","Retira do lume, junta gemas batidas, mexe bem.","Forra formas com massa folhada. Enche com creme.","Forno 250°C 12-15 min até queimar. Polvilha canela."]],
+  "Arroz doce":["50 min",["200 g de arroz carolino","1 L de leite","200 g de açúcar","Casca de limão","Pau de canela","3 gemas","Canela em pó"],["Coze o arroz em água 5 min. Escorre.","Leva leite, açúcar, limão, canela a ferver. Junta arroz, coze 30 min mexendo.","Bate gemas com pouco leite quente, junta ao tacho fora do lume.","Leva ao lume 1 min sem ferver. Deita em taças, polvilha canela."]],
+  "Leite creme":["30 min",["1 L de leite","150 g de açúcar","40 g de farinha maisena","6 gemas","Casca de limão","Açúcar para queimar"],["Leva leite com limão a ferver.","Mistura açúcar, farinha, gemas. Verte leite quente mexendo.","Leva ao lume até engrossar. Deita em taças.","Arrefece. Polvilha açúcar e queima com maçarico ou ferro."]],
+  "Pudim flan":["1 h",["1 L de leite","200 g de açúcar","6 ovos","Caramelo líquido","Baunilha"],["Faz caramelo: derrete açúcar com água, verte na forma.","Bate leite, açúcar, ovos, baunilha. Verte na forma.","Leva ao forno em banho-maria 180°C 45-50 min.","Arrefece, desenforma."]],
+  "Baba de camelo":["20 min",["1 lata de leite condensado","6 gemas"],["Bate leite condensado com gemas até espumar.","Leva a banho-maria mexendo até engrossar (ou microondas 2 min 30s).","Deita em taças, arrefece."]],
+  "Toucinho do céu":["50 min",["250 g de amêndoa moída","250 g de açúcar","100 g de manteiga","12 gemas","Casca de limão"],["Bate manteiga com açúcar. Junta gemas uma a uma.","Junta amêndoa e limão. Verte em forma untada com manteiga e farinha.","Forno 180°C 35-40 min. Desenforma morno."]],
+  "Pão de ló":["40 min",["8 ovos","250 g de açúcar","150 g de farinha","Casca de limão"],["Bate ovos com açúcar e limão 10 min até triplicar volume.","Envolve farinha peneirada delicadamente.","Verte em forma untada (sem buraco) forrada com papel.","Forno 180°C 25-30 min. Não abras porta nos primeiros 20 min."]],
+  "Bolo de bolacha":["30 min + frio",["Bolacha maria","Café forte","Manteiga, açúcar, gemas","Chocolate para decorar"],["Bate manteiga com açúcar e gemas até creme.","Molha bolachas no café. Alterna camadas de bolacha e creme.","Leva ao frio 4h. Decora com chocolate ralado."]],
+  "Mousse de chocolate":["20 min + frio",["200 g chocolate negro","6 ovos","100 g açúcar"],["Derrete chocolate em banho-maria.","Bate gemas com açúcar. Junta chocolate.","Bate claras em castelo, envolve.","Leva ao frio 4h."]],
+  "Salada de fruta":["20 min",["Frutas da época: morango, banana, maçã, pêra, kiwi, uva","Sumo de laranja","Açúcar, hortelã"],["Corta fruta em cubos. Regar com sumo laranja e açúcar.","Envolve, decora com hortelã. Serve fresco."]],
+  "Pêras ao vinho do Porto":["1 h",["6 pêras","500 ml vinho do Porto","200 g açúcar","Pau de canela","Casca de limão"],["Descasca pêras mantendo o pé. Coze no vinho com açúcar, canela, limão 30-40 min.","Arrefece na calda. Serve com a calda reduzida."]],
+  "Rabanadas":["30 min",["Pão do dia anterior","Leite, açúcar, casca limão","Ovos","Óleo para fritar","Açúcar e canela"],["Corta pão em fatias. Molha em leite adoçado com limão.","Passa por ovo batido. Frita em óleo quente.","Escorre, passa por açúcar e canela."]],
+  "Sonhos de abóbora":["40 min",["500 g abóbora cozida","200 g farinha","3 ovos","100 g açúcar","Fermento, canela","Óleo para fritar"],["Esmaga abóbora. Junta açúcar, ovos, farinha, fermento, canela.","Frita colheradas em óleo quente. Passa por açúcar e canela."]],
+  "Aletria":["40 min",["150 g aletria","1 L leite","150 g açúcar","Casca limão","3 gemas","Canela"],["Coze aletria em água 3 min. Escorre.","Leva leite, açúcar, limão a ferver. Junta aletria, coze 10 min.","Bate gemas com pouco leite, junta fora do lume. Leva 1 min.","Polvilha canela em riscos."]],
+  "Tarte de amêndoa":["50 min",["Massa quebrada","200 g amêndoa laminada","200 g açúcar","100 g manteiga","4 ovos","Farinha"],["Forra tarteira com massa. Pica fundo.","Leva ao lume manteiga, açúcar, amêndoa. Retira, junta ovos e farinha.","Verte na massa. Forno 180°C 30-35 min."]],
+  "Queijadas de Sintra":["40 min",["250 g requeijão","200 g açúcar","50 g farinha","4 ovos","Canela"],["Esmaga requeijão. Junta açúcar, farinha, ovos, canela.","Verte em forminhas de papel. Forno 200°C 20-25 min."]],
+  "Travesseiros de Sintra":["1 h",["Massa folhada","200 g amêndoa moída","200 g açúcar","6 gemas","Casca limão"],["Faz creme: leva açúcar, água a ponto pérola. Junta amêndoa, gemas, limão.","Corta massa em rectângulos. Põe creme, dobra, sela.","Forno 200°C 15-20 min. Polvilha açúcar."]],
 };
+
 function recipeOf(m){
   const r = R[m.n];
   if (r) return {time: r[0], ing: r[1], steps: r[2]};
   if (m.s && m.s.length) return {time: "", ing: [], steps: m.s};
   return null;
 }
+
 let pages = [], pi = 0, wl = null;
 function openCook(){
   const r = cur && recipeOf(cur); if (!r) return;
@@ -251,7 +501,7 @@ function openCook(){
   r.steps.forEach((t, i) => pages.push({h: "Passo " + (i + 1) + " de " + r.steps.length, t}));
   pi = 0;
   $("cName").textContent = cur.n;
-  $("cMeta").textContent = r.time ? r.time + " · 2 pessoas" : "";
+  $("cMeta").textContent = r.time ? r.time + " · 4 pessoas" : "";
   $("cook").hidden = false; document.body.style.overflow = "hidden";
   try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { wl = l; }).catch(() => {}); } catch (e) {}
   drawPage();
@@ -273,56 +523,100 @@ $("cPrev").onclick = () => { if (pi > 0) { pi--; drawPage(); } };
 $("cNext").onclick = () => { if (pi < pages.length - 1) { pi++; drawPage(); } else closeCook(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("cook").hidden) closeCook(); });
 
-const GAME = ["Francesinha","Bifanas no pão","Tosta mista e sopa","Wrap de frango e abacate"];
-const num = s => parseFloat(String(s).replace(",", "."));
-const eur = x => x.toLocaleString("pt-PT", {style: "currency", currency: "EUR"});
-function mk(tag, txt, cls){ const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
-function tab(i){ for (let k = 0; k < 3; k++) { $("p" + k).hidden = k !== i; $("t" + k).setAttribute("aria-selected", String(k === i)); } if (i === 1) drawGames(); if (i === 2) drawBets(); window.scrollTo(0, 0); }
-[0,1,2].forEach(i => { $("t" + i).onclick = () => tab(i); });
-function upcoming(){ const n = Date.now(); return S.games.filter(g => new Date(g.d).getTime() > n - 3 * 36e5).sort((a, b) => new Date(a.d) - new Date(b.d)); }
-function gameDay(){
-  const g = upcoming()[0]; if (!g) return; const t = new Date(g.d);
-  if (t.toDateString() === new Date().toDateString()) { filter = "jogo"; const e = $("gd"); e.hidden = false;
-    e.textContent = "Dia de jogo: Benfica x " + g.o + " às " + t.toLocaleTimeString("pt-PT", {hour: "2-digit", minute: "2-digit"}) + ". Sugeri pratos para ver o jogo."; }
+// Partilhar receita
+$("shareRecipe").onclick = async () => {
+  if (!cur) return;
+  const r = recipeOf(cur);
+  const text = cur.n + "\n" + (r.time ? "Tempo: " + r.time + "\n" : "") + "Ingredientes:\n" + r.ing.map(i => "- " + i).join("\n") + "\n\nPassos:\n" + r.steps.map((s,i) => (i+1) + ". " + s).join("\n");
+  if (navigator.share) {
+    try { await navigator.share({title: cur.n, text}); } catch(e) {}
+  } else {
+    navigator.clipboard.writeText(text);
+    $("msg").textContent = "Receita copiada para a área de transferência!";
+  }
+};
+
+// Lista de compras
+function updateShoppingList(){
+  const ul = $("shoppingItems"); ul.textContent = "";
+  if (!shoppingList.length) {
+    const li = document.createElement("li");
+    li.textContent = "Lista vazia. Adiciona ingredientes das receitas.";
+    li.style.color = "var(--muted)";
+    ul.appendChild(li);
+  }
+  shoppingList.forEach((item, i) => {
+    const li = document.createElement("li");
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = item.done;
+    cb.onchange = () => { item.done = cb.checked; save(); updateShoppingList(); };
+    const span = document.createElement("span"); span.textContent = item.text; span.style.flex = "1";
+    if (item.done) span.style.textDecoration = "line-through";
+    const del = document.createElement("button"); del.className = "del"; del.textContent = "×"; del.onclick = () => { shoppingList.splice(i,1); save(); updateShoppingList(); };
+    li.append(cb, span, del); ul.appendChild(li);
+  });
 }
-function drawGames(){
-  const u = upcoming(), g = u[0], ul = $("gl"); ul.textContent = "";
-  if (g) { const ms = new Date(g.d) - Date.now();
-    $("nxt").textContent = "Benfica x " + g.o;
-    $("nxd").textContent = new Date(g.d).toLocaleString("pt-PT", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"});
-    $("cd").textContent = ms < 0 ? "A decorrer" : Math.floor(ms / 864e5) + " d " + Math.floor(ms % 864e5 / 36e5) + " h " + Math.floor(ms % 36e5 / 6e4) + " min";
-  } else { $("nxt").textContent = "Sem jogos na lista"; $("nxd").textContent = ""; $("cd").textContent = "Adiciona o próximo jogo abaixo."; }
-  u.forEach(x => { const li = mk("li"); li.append(mk("span", "Benfica x " + x.o, "n"), mk("small", new Date(x.d).toLocaleString("pt-PT", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})));
-    const b = mk("button", "×", "del"); b.setAttribute("aria-label", "Remover jogo"); b.onclick = () => { S.games = S.games.filter(y => y !== x); save(); drawGames(); }; li.appendChild(b); ul.appendChild(li); });
+$("shoppingBtn").onclick = () => { $("shoppingList").classList.toggle("open"); updateShoppingList(); };
+$("clearShopping").onclick = () => { shoppingList = []; save(); updateShoppingList(); };
+$("shareShopping").onclick = async () => {
+  const text = "Lista de compras:\n" + shoppingList.map(i => (i.done ? "[x] " : "[ ] ") + i.text).join("\n");
+  if (navigator.share) { try { await navigator.share({title: "Lista de compras", text}); } catch(e) {} }
+  else { navigator.clipboard.writeText(text); $("msg").textContent = "Lista copiada!"; }
+};
+
+function addToShopping(ingredients){
+  ingredients.forEach(ing => {
+    if (!shoppingList.some(x => x.text.toLowerCase() === ing.toLowerCase())) {
+      shoppingList.push({text: ing, done: false});
+    }
+  });
+  save(); updateShoppingList();
 }
-$("gAdd").onclick = () => { const o = $("gO").value.trim(), t = $("gD").value; if (!o || !t) return; S.games.push({o, d: t}); save(); $("gO").value = ""; $("gD").value = ""; drawGames(); };
-const pl = b => b.r === "g" ? b.v * (b.o - 1) : b.r === "p" ? -b.v : 0;
-function drawBets(){
-  const B = S.bets, done = B.filter(b => b.r !== "?"), prof = done.reduce((s, b) => s + pl(b), 0), st = done.reduce((s, b) => s + b.v, 0), w = done.filter(b => b.r === "g").length;
-  const mo = new Date().toISOString().slice(0, 7), spent = B.filter(b => b.d.slice(0, 7) === mo).reduce((s, b) => s + b.v, 0);
-  const box = $("st"); box.textContent = "";
-  [["Lucro", eur(prof), prof >= 0 ? "pos" : "neg"], ["Apostado", eur(st), ""], ["Acertos", done.length ? Math.round(w / done.length * 100) + " %" : "0 %", ""], ["Retorno", st ? Math.round(prof / st * 100) + " %" : "0 %", prof >= 0 ? "pos" : "neg"]]
-    .forEach(([l, v, c]) => { const t = mk("div"); t.append(mk("b", v, c), mk("span", l)); box.appendChild(t); });
-  $("lm").textContent = S.limit > 0 ? "Este mês: " + eur(spent) + " de " + eur(S.limit) + (spent > S.limit ? ". Limite ultrapassado." : ".") : "Este mês: " + eur(spent) + ". Sem limite definido.";
-  const ul = $("bl"); ul.textContent = "";
-  B.forEach(b => { const li = mk("li"); li.style.flexWrap = "wrap";
-    const t = mk("span", b.g, "n"), s = mk("small", "@" + b.o + " · " + eur(b.v) + (b.r === "?" ? " · pendente" : b.r === "g" ? " · +" + eur(pl(b)) : " · -" + eur(b.v)));
-    const r = mk("div", null, "row"); [["g", "Ganha"], ["p", "Perdida"]].forEach(([k, n]) => { const x = mk("button", n); x.onclick = () => { b.r = k; save(); drawBets(); }; r.appendChild(x); });
-    const x = mk("button", "×"); x.setAttribute("aria-label", "Remover aposta"); x.onclick = () => { S.bets = S.bets.filter(y => y !== b); save(); drawBets(); }; r.appendChild(x);
-    li.append(t, s, r); ul.appendChild(li); });
+
+// Auto-add ingredients when opening recipe
+const originalOpenCook = openCook;
+openCook = () => {
+  originalOpenCook();
+  const r = recipeOf(cur);
+  if (r && r.ing.length) addToShopping(r.ing);
+};
+
+// Temporizador
+let timerInterval = null, timerRemaining = 0, timerTotal = 0;
+function updateTimerDisplay(){
+  const m = Math.floor(timerRemaining/60).toString().padStart(2,"0");
+  const s = (timerRemaining%60).toString().padStart(2,"0");
+  $("timerDisplay").textContent = m + ":" + s;
+  const progress = timerTotal ? (timerRemaining/timerTotal)*100 : 0;
+  // Could add visual progress ring here
 }
-$("bAdd").onclick = () => { const g = $("bG").value.trim(), o = num($("bO").value), v = num($("bV").value); if (!g || !(o > 1) || !(v > 0)) return; S.bets.unshift({g, o, v, r: "?", d: new Date().toISOString()}); save(); ["bG", "bO", "bV"].forEach(i => { $(i).value = ""; }); drawBets(); };
-$("limB").onclick = () => { S.limit = Math.max(0, num($("lim").value) || 0); save(); drawBets(); };
-function calc(){
-  const os = $("cO").value.replace(/,/g, ".").split(/[\s;]+/).map(parseFloat).filter(x => x > 1), v = num($("cS").value) || 0;
-  if (!os.length) { $("cR").textContent = ""; return; }
-  const t = os.reduce((a, b) => a * b, 1);
-  $("cR").textContent = "Odd total " + t.toFixed(2) + " · probabilidade implícita " + (100 / t).toFixed(1) + " %" + (v ? " · ganho potencial " + eur(v * t) + " (lucro " + eur(v * (t - 1)) + ")" : "");
+$("timerBtn").onclick = () => { $("timerPanel").classList.toggle("open"); };
+$("timerClose").onclick = () => { $("timerPanel").classList.remove("open"); };
+$("timerStart").onclick = () => {
+  if (timerRemaining === 0) return;
+  $("timerStart").hidden = true; $("timerPause").hidden = false;
+  timerInterval = setInterval(() => {
+    timerRemaining--;
+    updateTimerDisplay();
+    if (timerRemaining <= 0) { clearInterval(timerInterval); timerInterval = null; $("timerStart").hidden = false; $("timerPause").hidden = true; alert("Tempo esgotado!"); }
+  }, 1000);
+};
+$("timerPause").onclick = () => { clearInterval(timerInterval); timerInterval = null; $("timerStart").hidden = false; $("timerPause").hidden = true; };
+$("timerReset").onclick = () => { clearInterval(timerInterval); timerInterval = null; timerRemaining = 0; updateTimerDisplay(); $("timerStart").hidden = false; $("timerPause").hidden = true; };
+$$(".timer-preset").forEach(b => { b.onclick = () => { clearInterval(timerInterval); timerInterval = null; timerRemaining = parseInt(b.dataset.sec); timerTotal = timerRemaining; updateTimerDisplay(); $("timerStart").hidden = false; $("timerPause").hidden = true; }; });
+
+// Quick random buttons
+$("randomMealBtn").onclick = () => { viewMode = "mains"; filter = "todos"; renderFilters(); pick(); };
+$("randomDessertBtn").onclick = () => { viewMode = "desserts"; filter = "todos"; renderFilters(); pick(); };
+
+function updateShoppingFromFavs(){
+  // Could auto-add fav ingredients - optional
 }
-$("cO").oninput = calc; $("cS").oninput = calc;
-gameDay();
+
 renderFilters(); renderList();
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
+
+// Helper
+function $$(sel){ return Array.from(document.querySelectorAll(sel)); }
 </script>
 </body>
 </html>
