@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <body>
 <main>
   <p class="hi" id="hi"></p>
-  <h1>O que jantar hoje?</h1>
+  <h1 id="ttl">O que jantar hoje?</h1>
   <div class="chips" id="filters" role="group" aria-label="Filtrar por tipo"></div>
   <div class="plate" aria-live="polite">
     <div class="dish empty" id="dish">Toca no botão e deixa a sorte decidir.</div>
@@ -117,6 +117,10 @@ const $ = id => document.getElementById(id);
 let filter = "todos", cur = null;
 
 $("hi").textContent = NAME ? "Olá, " + NAME + "!" : "Olá!";
+const LUNCH = new Date().getHours() < 16;
+const BTN = LUNCH ? "Sugere-me um almoço" : "Sugere-me um jantar";
+$("ttl").textContent = LUNCH ? "O que almoçar hoje?" : "O que jantar hoje?";
+$("go").textContent = BTN;
 if (FROM) $("from").textContent = "Uma prenda de " + FROM + " 🎁";
 
 function renderFilters(){
@@ -168,7 +172,7 @@ $("ok").onclick = () => {
   if (!cur) return;
   S.recent = [cur.n, ...S.recent.filter(n => n !== cur.n)].slice(0, 3); save();
   $("msg").textContent = "Boa escolha! Bom apetite.";
-  $("ok").hidden = true; $("go").textContent = "Sugere-me um jantar";
+  $("ok").hidden = true; $("go").textContent = BTN;
 };
 $("newTag").append(...TAGS.map(t => { const o = document.createElement("option"); o.value = t; o.textContent = t; return o; }));
 function addMeal(){
