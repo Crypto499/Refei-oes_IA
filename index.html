@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#d6382f">
+<meta name="theme-color" content="#c8102e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Refeições_IA">
@@ -13,9 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Refeições_IA</title>
 <style>
-:root{--bg:#e9eee1;--ink:#1c2a1f;--plate:#fbfaf5;--rim:#cfd8c2;--accent:#d6382f;--accent-ink:#fff;--muted:#5d6d5f;--line:#cdd6c3;--fav:#d6382f;--card:#ffffffee;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a14;--ink:#e8efe3;--plate:#1e2a21;--rim:#33443a;--accent:#ff6a5e;--accent-ink:#1a0d0b;--muted:#9bad9f;--line:#2c3b31;--card:#2a3a2f}}
-:root[data-theme="dark"]{--bg:#121a14;--ink:#e8efe3;--plate:#1e2a21;--rim:#33443a;--accent:#ff6a5e;--accent-ink:#1a0d0b;--muted:#9bad9f;--line:#2c3b31;--card:#2a3a2f}
+:root{--bg:#f6f5f3;--ink:#1a1a1a;--plate:#ffffff;--rim:#e4e1dc;--accent:#c8102e;--accent-ink:#fff;--muted:#6a6a6a;--line:#e4e1dc;--fav:#c8102e;--card:#ffffffee;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--ink:#f0f0f0;--plate:#1d1d1d;--rim:#333333;--accent:#e63950;--accent-ink:#fff;--muted:#9a9a9a;--line:#2e2e2e;--card:#232323}}
+:root[data-theme="dark"]{--bg:#121212;--ink:#f0f0f0;--plate:#1d1d1d;--rim:#333333;--accent:#e63950;--accent-ink:#fff;--muted:#9a9a9a;--line:#2e2e2e;--card:#232323}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .3s,color .3s}
@@ -121,19 +121,32 @@ li small{color:var(--muted);font-size:13px;white-space:nowrap}
   .quick-actions{grid-template-columns:1fr}
   .timer-presets{grid-template-columns:repeat(2,1fr)}
 }
+#filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin:0 -20px;padding-left:20px;padding-right:20px;scrollbar-width:none}
+#filters::-webkit-scrollbar{display:none}
+#filters .chip{flex:none;white-space:nowrap}
+#list li{cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--plate);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;min-height:56px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.pane[hidden]{display:none}
+.gd{background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:12px;margin:10px 0}
+.card{background:var(--plate);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:8px}
+.big{font:700 26px/1.15 "Iowan Old Style",Palatino,Georgia,serif;margin:4px 0}
+.cd{font-size:22px;color:var(--accent);font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats div{background:var(--plate);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stats b{display:block;font-size:20px}.stats span{color:var(--muted);font-size:13px}
+.pos{color:#1d8a3e}.neg{color:var(--accent)}
+.row{display:flex;gap:6px}.row button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
+.src{color:var(--muted);font-size:13px;margin:8px 0}
 </style>
 </head>
 <body>
 <main>
+  <div class="pane" id="p0">
   <p class="hi" id="hi"></p>
+  <p class="gd" id="gd" hidden></p>
   <h1 id="ttl">O que jantar hoje?</h1>
-
-  <div class="toolbar">
-    <button class="chip small" id="btnAll" aria-pressed="true">Todos</button>
-    <button class="chip small" id="btnMains" aria-pressed="false">Pratos</button>
-    <button class="chip small" id="btnDesserts" aria-pressed="false">Sobremesas</button>
-    <button class="chip small" id="btnFavs" aria-pressed="false">Favoritos ❤️</button>
-  </div>
 
   <div class="chips" id="filters" role="group" aria-label="Filtrar por tipo"></div>
 
@@ -188,7 +201,7 @@ li small{color:var(--muted);font-size:13px;white-space:nowrap}
     </div>
   </section>
 
-  <h2>As tuas receitas</h2>
+  <h2>Pratos <small style="font-weight:400;color:var(--muted);font-size:14px">(toca num prato para o ver)</small></h2>
   <ul id="list"></ul>
   <div class="add">
     <input id="newName" type="text" placeholder="Novo prato, por exemplo: Arroz de marisco" maxlength="60" aria-label="Nome do novo prato">
@@ -197,7 +210,30 @@ li small{color:var(--muted);font-size:13px;white-space:nowrap}
     <button id="addBtn">Adicionar prato</button>
   </div>
   <p class="from" id="from"></p>
+  </div>
+  <div class="pane" id="p1" hidden>
+    <h1>Benfica</h1>
+    <section class="card"><div class="cm" id="nxd"></div><div class="big" id="nxt">A carregar jogos...</div><div class="cd" id="cd"></div></section>
+    <p class="src" id="src"></p>
+    <button class="btn ok" id="refresh" style="margin-top:0">Atualizar calendário</button>
+    <h2>Próximos jogos</h2><ul id="gl"></ul>
+    <h2>Últimos resultados</h2><ul id="rl"></ul>
+    <h2>Adicionar jogo manualmente</h2>
+    <div class="add"><input id="gO" placeholder="Adversário" maxlength="40"><input id="gD" type="datetime-local" aria-label="Data e hora"><button id="gAdd">Adicionar jogo</button></div>
+  </div>
+  <div class="pane" id="p2" hidden>
+    <h1>Apostas</h1>
+    <div class="stats" id="st"></div><p class="msg" id="lm"></p>
+    <div class="add"><input id="bG" placeholder="Jogo ou mercado"><input id="bO" inputmode="decimal" placeholder="Odd" style="flex:1 1 40%"><input id="bV" inputmode="decimal" placeholder="Valor (€)" style="flex:1 1 40%"><button id="bAdd">Registar aposta</button></div>
+    <h2>Registo</h2><ul id="bl"></ul>
+    <h2>Calculadora</h2>
+    <div class="add"><input id="cO" placeholder="Odds (ex: 1.8 2.1 1.5)"><input id="cS" inputmode="decimal" placeholder="Valor (€)"></div><p class="msg" id="cR"></p>
+    <h2>Limite mensal</h2>
+    <div class="add"><input id="lim" inputmode="decimal" placeholder="€ por mês (0 = sem limite)"><button id="limB">Guardar</button></div>
+    <p class="from">Jogo responsável: aposta só o que podes perder. Linha Vida (SICAD): 1414.</p>
+  </div>
 </main>
+<nav><button id="t0" aria-selected="true">Refeições</button><button id="t1" aria-selected="false">Benfica</button><button id="t2" aria-selected="false">Apostas</button></nav>
 
 <section id="cook" hidden role="dialog" aria-modal="true" aria-label="Receita">
   <div class="ch">
@@ -289,7 +325,7 @@ const DEFAULTS = [
   ["Travesseiros de Sintra","doce tradicional"],
 ];
 
-let S = {meals: DEFAULTS.map(([n,t]) => ({n,t})), recent: []};
+let S = {meals: DEFAULTS.map(([n,t]) => ({n,t})), recent: [], games: [], bets: [], limit: 0};
 let favs = new Set();
 let shoppingList = [];
 
@@ -408,10 +444,6 @@ $("ok").onclick = () => {
   $("ok").hidden = true; $("go").textContent = BTN;
 };
 
-$("btnAll").onclick = () => { viewMode = "all"; filter = "todos"; renderFilters(); renderList(); };
-$("btnMains").onclick = () => { viewMode = "mains"; filter = "todos"; renderFilters(); renderList(); };
-$("btnDesserts").onclick = () => { viewMode = "desserts"; filter = "todos"; renderFilters(); renderList(); };
-$("btnFavs").onclick = () => { viewMode = "favs"; filter = "todos"; renderFilters(); renderList(); };
 
 $("newTag").append(...TAGS.map(t => { const o = document.createElement("option"); o.value = t; o.textContent = t; return o; }));
 function addMeal(){
@@ -612,6 +644,161 @@ function updateShoppingFromFavs(){
   // Could auto-add fav ingredients - optional
 }
 
+
+// ===== Categorias (separadores) =====
+const CATN = {sopas:"Sopas", saladas:"Saladas", carne:"Carne", peixe:"Peixe", vegetariano:"Vegetariano", petiscos:"Petiscos", sobremesas:"Sobremesas"};
+const CATS = {
+  sopas:["Caldo verde com broa","Sopa de peixe","Canja de galinha","Sopa de legumes","Creme de abóbora"],
+  saladas:["Salada de grão com ovo","Salada de atum e feijão-frade","Salada caprese"],
+  carne:["Francesinha","Leitão assado à Bairrada","Carne de porco à alentejana","Bifanas no pão","Frango assado com batata-doce","Cozido à portuguesa","Feijoada à transmontana","Empadão de carne","Arroz de pato","Wrap de frango e abacate"],
+  peixe:["Bacalhau com natas","Bacalhau à Brás","Bacalhau à Gomes de Sá","Arroz de marisco","Arroz de tamboril","Robalo no sal","Polvo à lagareiro","Caldeirada de peixe","Peixe grelhado com legumes","Salmão no forno com brócolos","Massa com atum e tomate"],
+  vegetariano:["Omelete de cogumelos","Risotto de cogumelos","Lasanha de espinafres"],
+  petiscos:["Ameijoas à Bulhão Pato","Pataniscas de bacalhau","Tosta mista e sopa"]
+};
+const GAME = ["Francesinha","Bifanas no pão","Tosta mista e sopa","Wrap de frango e abacate","Pataniscas de bacalhau"];
+Object.assign(R, {
+ "Sopa de legumes":["30 min",["2 batatas","1 cenoura","1 curgete","1 cebola","600 ml de água","Azeite e sal"],["Corta os legumes em pedaços.","Coze na água com sal durante 20 minutos.","Junta um fio de azeite e tritura até ficar cremosa."]],
+ "Creme de abóbora":["35 min",["500 g de abóbora","1 batata","1 cebola","1 dente de alho","700 ml de água","Azeite, sal e noz-moscada"],["Refoga a cebola e o alho em azeite.","Junta a abóbora e a batata em cubos e a água. Coze 20 minutos.","Tritura, tempera com sal e noz-moscada e serve com sementes ou croutons."]],
+ "Salada de atum e feijão-frade":["15 min",["1 lata de feijão-frade","2 latas de atum","1/2 cebola","1 tomate","Salsa, azeite, vinagre e sal"],["Escorre e lava o feijão.","Pica a cebola e o tomate e junta o atum escorrido.","Mistura tudo e tempera com azeite, vinagre, sal e salsa."]],
+ "Salada caprese":["10 min",["2 tomates maduros","1 bola de mozzarella","Folhas de manjericão","Azeite, sal e pimenta"],["Corta o tomate e a mozzarella em rodelas.","Alterna as fatias num prato com o manjericão.","Tempera com azeite, sal e pimenta."]]
+});
+[["Sopa de legumes","sopa"],["Creme de abóbora","sopa"],["Salada de atum e feijão-frade","saudável"],["Salada caprese","rápido"]].concat(DEFAULTS).forEach(([n,t]) => { if (!S.meals.some(m => m.n === n)) S.meals.push({n, t}); });
+let cat = "todos";
+function catOf(m){
+  if (m.c) return m.c;
+  for (const k in CATS) if (CATS[k].includes(m.n)) return k;
+  if (CATEGORIES.desserts.includes(m.t)) return "sobremesas";
+  return {sopa:"sopas", peixe:"peixe", carne:"carne", vegetariano:"vegetariano", entrada:"petiscos"}[m.t] || "outros";
+}
+function visible(){
+  const q = $("searchInput").value.trim().toLowerCase();
+  return S.meals.filter(m => (cat === "todos" || (cat === "favoritos" ? favs.has(m.n) : cat === "jogo" ? GAME.includes(m.n) : catOf(m) === cat)) &&
+    (!q || m.n.toLowerCase().includes(q) || (R[m.n] && R[m.n][1].join(" ").toLowerCase().includes(q))));
+}
+function renderFilters(){
+  const box = $("filters"); box.textContent = "";
+  const hasO = S.meals.some(m => catOf(m) === "outros");
+  ["todos","favoritos","jogo",...Object.keys(CATN),...(hasO ? ["outros"] : [])].forEach(t => {
+    const b = document.createElement("button"); b.className = "chip";
+    b.textContent = t === "todos" ? "Todos" : t === "favoritos" ? "Favoritos ❤️" : t === "jogo" ? "Ver o jogo" : (CATN[t] || "Outros");
+    b.setAttribute("aria-pressed", String(t === cat));
+    b.onclick = () => { cat = t; renderFilters(); renderList(); };
+    box.appendChild(b);
+  });
+}
+function show(m){
+  cur = m; $("dish").className = "dish"; $("dish").textContent = m.n;
+  $("tag").textContent = (CATN[catOf(m)] || "Outros") + (favs.has(m.n) ? " ❤️" : "");
+  $("ok").hidden = false; $("rec").hidden = !recipeOf(m); $("msg").textContent = ""; $("go").textContent = "Outra sugestão";
+}
+function renderList(){
+  const ul = $("list"); ul.textContent = ""; const meals = visible();
+  if (!meals.length) { const li = document.createElement("li"); li.textContent = cat === "favoritos" ? "Ainda não há favoritos. Carrega no coração num prato." : "Nada encontrado nesta categoria."; ul.appendChild(li); return; }
+  meals.forEach(m => {
+    const li = document.createElement("li"), isFav = favs.has(m.n);
+    const n = document.createElement("span"); n.className = "n"; n.textContent = m.n;
+    const t = document.createElement("small"); t.textContent = R[m.n] ? R[m.n][0] : "";
+    const f = document.createElement("button"); f.className = "fav-btn"; f.setAttribute("aria-pressed", isFav); f.textContent = isFav ? "❤️" : "🤍"; f.setAttribute("aria-label", "Favorito");
+    f.onclick = e => { e.stopPropagation(); toggleFav(m.n); };
+    const d = document.createElement("button"); d.className = "del"; d.textContent = "×"; d.setAttribute("aria-label", "Remover " + m.n);
+    d.onclick = e => { e.stopPropagation(); S.meals = S.meals.filter(x => x.n !== m.n); save(); renderList(); };
+    li.onclick = () => { show(m); window.scrollTo({top: 0, behavior: "smooth"}); };
+    li.append(n, t, f, d); ul.appendChild(li);
+  });
+}
+function pick(pool){
+  pool = Array.isArray(pool) ? pool : visible();
+  const nc = pool.filter(m => !cur || m.n !== cur.n);
+  let p = nc.filter(m => !S.recent.includes(m.n)); if (!p.length) p = nc; if (!p.length) p = pool;
+  if (!p.length) { $("dish").className = "dish empty"; $("dish").textContent = "Não há pratos nesta categoria."; $("tag").textContent = ""; $("ok").hidden = true; $("rec").hidden = true; cur = null; return; }
+  show(p[Math.floor(Math.random() * p.length)]);
+}
+$("randomMealBtn").onclick = () => pick(S.meals.filter(m => catOf(m) !== "sobremesas"));
+$("randomDessertBtn").onclick = () => pick(S.meals.filter(m => catOf(m) === "sobremesas"));
+$("rec").onclick = () => openCook();
+$("newTag").textContent = "";
+$("newTag").append(...Object.keys(CATN).map(k => { const o = document.createElement("option"); o.value = k; o.textContent = CATN[k]; return o; }));
+function addMeal(){
+  const v = $("newName").value.trim(); if (!v) { $("newName").focus(); return; }
+  const st = $("newSteps").value.split("\n").map(x => x.trim()).filter(Boolean);
+  S.meals.unshift({n: v, t: $("newTag").value, c: $("newTag").value, s: st}); save(); $("newSteps").value = ""; $("newName").value = ""; renderList();
+}
+
+// ===== Separadores =====
+const num = s => parseFloat(String(s).replace(",", "."));
+const eur = x => x.toLocaleString("pt-PT", {style: "currency", currency: "EUR"});
+function mk(tag, txt, cls){ const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
+function tab(i){ for (let k = 0; k < 3; k++) { $("p" + k).hidden = k !== i; $("t" + k).setAttribute("aria-selected", String(k === i)); } if (i === 1) { drawGames(); loadLive(false); } if (i === 2) drawBets(); window.scrollTo(0, 0); }
+[0,1,2].forEach(i => { $("t" + i).onclick = () => tab(i); });
+
+// ===== Benfica: calendário automático (TheSportsDB) + jogos manuais =====
+const TEAM = 134108, API = "https://www.thesportsdb.com/api/v1/json/123/", LK = "benfica-live";
+let live = {next: [], last: [], t: 0};
+try { const l = JSON.parse(localStorage.getItem(LK)); if (l && Array.isArray(l.next)) live = l; } catch (e) {}
+function evT(e){ const s = e.strTimestamp; if (s) return new Date(/(Z|[+-]\d\d:\d\d)$/.test(s) ? s : s + "Z").getTime(); return e.dateEvent ? new Date(e.dateEvent + "T" + (e.strTime || "12:00:00") + "Z").getTime() : NaN; }
+const slim = e => ({h: e.strHomeTeam, a: e.strAwayTeam, t: evT(e), hs: e.intHomeScore, as: e.intAwayScore, l: e.strLeague || ""});
+async function loadLive(force){
+  if (!force && Date.now() - live.t < 6 * 36e5 && live.next.length) { $("src").textContent = "Calendário automático (TheSportsDB)."; return; }
+  try {
+    const [a, b] = await Promise.all(["eventsnext.php", "eventslast.php"].map(f => fetch(API + f + "?id=" + TEAM).then(r => r.json())));
+    live = {next: (a.events || []).map(slim).filter(x => x.t), last: (b.results || b.events || []).map(slim).filter(x => x.t), t: Date.now()};
+    try { localStorage.setItem(LK, JSON.stringify(live)); } catch (e) {}
+    $("src").textContent = "Calendário atualizado automaticamente (TheSportsDB).";
+  } catch (e) { $("src").textContent = "Sem ligação ao calendário automático. Mostro os últimos dados guardados e os jogos que adicionares."; }
+  gameDay(); renderFilters(); renderList(); if (!$("p1").hidden) drawGames();
+}
+function upcoming(){
+  const n = Date.now() - 3 * 36e5;
+  const man = S.games.map(g => ({h: "Benfica", a: g.o, t: new Date(g.d).getTime(), l: "", m: g}));
+  return live.next.concat(man).filter(x => x.t > n).sort((a, b) => a.t - b.t);
+}
+function gameDay(){
+  const g = upcoming()[0]; if (!g) return;
+  if (new Date(g.t).toDateString() === new Date().toDateString()) { if (cat === "todos") cat = "jogo"; const e = $("gd"); e.hidden = false;
+    e.textContent = "Dia de jogo: " + g.h + " x " + g.a + " às " + new Date(g.t).toLocaleTimeString("pt-PT", {hour: "2-digit", minute: "2-digit"}) + ". Sugeri pratos para ver o jogo."; }
+}
+function drawGames(){
+  const u = upcoming(), g = u[0], ul = $("gl"), rl = $("rl"); ul.textContent = ""; rl.textContent = "";
+  if (g) { const ms = g.t - Date.now(); $("nxt").textContent = g.h + " x " + g.a;
+    $("nxd").textContent = new Date(g.t).toLocaleString("pt-PT", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"}) + (g.l ? " · " + g.l : "");
+    $("cd").textContent = ms < 0 ? "A decorrer" : Math.floor(ms / 864e5) + " d " + Math.floor(ms % 864e5 / 36e5) + " h " + Math.floor(ms % 36e5 / 6e4) + " min";
+  } else { $("nxt").textContent = "Sem jogos na lista"; $("nxd").textContent = ""; $("cd").textContent = ""; }
+  u.forEach(x => { const li = mk("li"); li.style.cursor = "default";
+    li.append(mk("span", x.h + " x " + x.a, "n"), mk("small", new Date(x.t).toLocaleString("pt-PT", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})));
+    if (x.m) { const b = mk("button", "×", "del"); b.setAttribute("aria-label", "Remover jogo"); b.onclick = () => { S.games = S.games.filter(y => y !== x.m); save(); drawGames(); }; li.appendChild(b); }
+    ul.appendChild(li); });
+  live.last.slice().sort((a, b) => b.t - a.t).forEach(x => { const li = mk("li"); li.style.cursor = "default";
+    li.append(mk("span", x.h + " " + (x.hs ?? "-") + " - " + (x.as ?? "-") + " " + x.a, "n"), mk("small", new Date(x.t).toLocaleDateString("pt-PT", {day: "numeric", month: "short"}))); rl.appendChild(li); });
+}
+$("refresh").onclick = () => { $("src").textContent = "A atualizar..."; loadLive(true); };
+$("gAdd").onclick = () => { const o = $("gO").value.trim(), t = $("gD").value; if (!o || !t) return; S.games.push({o, d: t}); save(); $("gO").value = ""; $("gD").value = ""; drawGames(); };
+
+// ===== Apostas =====
+const pl = b => b.r === "g" ? b.v * (b.o - 1) : b.r === "p" ? -b.v : 0;
+function drawBets(){
+  const B = S.bets, done = B.filter(b => b.r !== "?"), prof = done.reduce((s, b) => s + pl(b), 0), st = done.reduce((s, b) => s + b.v, 0), w = done.filter(b => b.r === "g").length;
+  const mo = new Date().toISOString().slice(0, 7), spent = B.filter(b => b.d.slice(0, 7) === mo).reduce((s, b) => s + b.v, 0);
+  const box = $("st"); box.textContent = "";
+  [["Lucro", eur(prof), prof >= 0 ? "pos" : "neg"], ["Apostado", eur(st), ""], ["Acertos", done.length ? Math.round(w / done.length * 100) + " %" : "0 %", ""], ["Retorno", st ? Math.round(prof / st * 100) + " %" : "0 %", prof >= 0 ? "pos" : "neg"]]
+    .forEach(([l, v, c]) => { const t = mk("div"); t.append(mk("b", v, c), mk("span", l)); box.appendChild(t); });
+  $("lm").textContent = S.limit > 0 ? "Este mês: " + eur(spent) + " de " + eur(S.limit) + (spent > S.limit ? ". Limite ultrapassado." : ".") : "Este mês: " + eur(spent) + ". Sem limite definido.";
+  const ul = $("bl"); ul.textContent = "";
+  B.forEach(b => { const li = mk("li"); li.style.flexWrap = "wrap"; li.style.cursor = "default";
+    const s = mk("small", "@" + b.o + " · " + eur(b.v) + (b.r === "?" ? " · pendente" : b.r === "g" ? " · +" + eur(pl(b)) : " · -" + eur(b.v)));
+    const r = mk("div", null, "row"); [["g", "Ganha"], ["p", "Perdida"]].forEach(([k, n]) => { const x = mk("button", n); x.onclick = () => { b.r = k; save(); drawBets(); }; r.appendChild(x); });
+    const x = mk("button", "×"); x.setAttribute("aria-label", "Remover aposta"); x.onclick = () => { S.bets = S.bets.filter(y => y !== b); save(); drawBets(); }; r.appendChild(x);
+    li.append(mk("span", b.g, "n"), s, r); ul.appendChild(li); });
+}
+$("bAdd").onclick = () => { const g = $("bG").value.trim(), o = num($("bO").value), v = num($("bV").value); if (!g || !(o > 1) || !(v > 0)) return; S.bets.unshift({g, o, v, r: "?", d: new Date().toISOString()}); save(); ["bG", "bO", "bV"].forEach(i => { $(i).value = ""; }); drawBets(); };
+$("limB").onclick = () => { S.limit = Math.max(0, num($("lim").value) || 0); save(); drawBets(); };
+function calc(){
+  const os = $("cO").value.replace(/,/g, ".").split(/[\s;]+/).map(parseFloat).filter(x => x > 1), v = num($("cS").value) || 0;
+  if (!os.length) { $("cR").textContent = ""; return; }
+  const t = os.reduce((a, b) => a * b, 1);
+  $("cR").textContent = "Odd total " + t.toFixed(2) + " · probabilidade implícita " + (100 / t).toFixed(1) + " %" + (v ? " · ganho potencial " + eur(v * t) + " (lucro " + eur(v * (t - 1)) + ")" : "");
+}
+$("cO").oninput = calc; $("cS").oninput = calc;
+gameDay(); loadLive(false);
 renderFilters(); renderList();
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
 
