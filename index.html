@@ -139,6 +139,9 @@ nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 va
 .pos{color:#1d8a3e}.neg{color:var(--accent)}
 .row{display:flex;gap:6px}.row button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
 .src{color:var(--muted);font-size:13px;margin:8px 0}
+#bl li.mh{cursor:default;font-weight:600;justify-content:space-between;border-bottom:none;padding-top:18px}
+#bl li.mh span{font-weight:400;font-size:14px}
+#bf{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -156,8 +159,7 @@ nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 va
   </div>
   <button class="btn go" id="go">Sugere-me um jantar</button>
   <button class="btn ok" id="rec" hidden>Ver receita passo a passo</button>
-  <button class="btn ok" id="ok" hidden>Vou fazer este</button>
-  <p class="msg" id="msg"></p>
+    <p class="msg" id="msg"></p>
 
   <div class="quick-actions">
     <button class="quick-btn primary" id="shoppingBtn">🛒 Lista de compras</button>
@@ -173,6 +175,7 @@ nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 va
 
   <section class="shopping-list" id="shoppingList" aria-label="Lista de compras">
     <h3>🛒 Lista de compras</h3>
+    <div class="add" style="margin:0 0 10px"><input id="shopIn" placeholder="Escreve o que precisas de comprar" maxlength="60" aria-label="Novo item"><button id="shopAdd">Adicionar</button></div>
     <ul id="shoppingItems"></ul>
     <div class="actions">
       <button class="btn sec" id="clearShopping">Limpar</button>
@@ -218,14 +221,14 @@ nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 va
     <button class="btn ok" id="refresh" style="margin-top:0">Atualizar calendário</button>
     <h2>Próximos jogos</h2><ul id="gl"></ul>
     <h2>Últimos resultados</h2><ul id="rl"></ul>
-    <h2>Adicionar jogo manualmente</h2>
-    <div class="add"><input id="gO" placeholder="Adversário" maxlength="40"><input id="gD" type="datetime-local" aria-label="Data e hora"><button id="gAdd">Adicionar jogo</button></div>
   </div>
   <div class="pane" id="p2" hidden>
     <h1>Apostas</h1>
     <div class="stats" id="st"></div><p class="msg" id="lm"></p>
     <div class="add"><input id="bG" placeholder="Jogo ou mercado"><input id="bO" inputmode="decimal" placeholder="Odd" style="flex:1 1 40%"><input id="bV" inputmode="decimal" placeholder="Valor (€)" style="flex:1 1 40%"><button id="bAdd">Registar aposta</button></div>
-    <h2>Registo</h2><ul id="bl"></ul>
+    <h2>Registo de apostas</h2>
+    <div class="chips" id="bf" role="group" aria-label="Filtrar apostas"></div>
+    <ul id="bl"></ul>
     <h2>Calculadora</h2>
     <div class="add"><input id="cO" placeholder="Odds (ex: 1.8 2.1 1.5)"><input id="cS" inputmode="decimal" placeholder="Valor (€)"></div><p class="msg" id="cR"></p>
     <h2>Limite mensal</h2>
@@ -427,22 +430,16 @@ function pick(){
     $("dish").textContent = viewMode === "desserts" ? "Não há sobremesas neste tipo. Adiciona uma abaixo." :
                             viewMode === "favs" ? "Nenhum favorito disponível." :
                             "Não há pratos neste tipo. Adiciona um abaixo.";
-    $("tag").textContent = ""; $("ok").hidden = true; $("rec").hidden = true; cur = null; return;
+    $("tag").textContent = ""; $("rec").hidden = true; cur = null; return;
   }
   cur = notRecent[Math.floor(Math.random() * notRecent.length)];
   $("dish").className = "dish"; $("dish").textContent = cur.n;
   $("tag").innerHTML = cur.t + (favs.has(cur.n) ? ' <span class="fav-badge">❤️</span>' : "");
-  $("ok").hidden = false; $("rec").hidden = !recipeOf(cur); $("msg").textContent = "";
+  $("rec").hidden = !recipeOf(cur); $("msg").textContent = "";
   $("go").textContent = "Outra sugestão";
 }
 
 $("go").onclick = pick;
-$("ok").onclick = () => {
-  if (!cur) return;
-  S.recent = [cur.n, ...S.recent.filter(n => n !== cur.n)].slice(0, 3); save();
-  $("msg").textContent = "Boa escolha! Bom apetite.";
-  $("ok").hidden = true; $("go").textContent = BTN;
-};
 
 
 $("newTag").append(...TAGS.map(t => { const o = document.createElement("option"); o.value = t; o.textContent = t; return o; }));
@@ -573,7 +570,7 @@ function updateShoppingList(){
   const ul = $("shoppingItems"); ul.textContent = "";
   if (!shoppingList.length) {
     const li = document.createElement("li");
-    li.textContent = "Lista vazia. Adiciona ingredientes das receitas.";
+    li.textContent = "Folha em branco. Escreve acima o que precisas de comprar.";
     li.style.color = "var(--muted)";
     ul.appendChild(li);
   }
@@ -587,6 +584,8 @@ function updateShoppingList(){
     li.append(cb, span, del); ul.appendChild(li);
   });
 }
+function shopAddItem(){ const v = $("shopIn").value.trim(); if (!v) return; shoppingList.push({text: v, done: false}); $("shopIn").value = ""; save(); updateShoppingList(); }
+$("shopAdd").onclick = shopAddItem; $("shopIn").addEventListener("keydown", e => { if (e.key === "Enter") shopAddItem(); });
 $("shoppingBtn").onclick = () => { $("shoppingList").classList.toggle("open"); updateShoppingList(); };
 $("clearShopping").onclick = () => { shoppingList = []; save(); updateShoppingList(); };
 $("shareShopping").onclick = async () => {
@@ -604,13 +603,6 @@ function addToShopping(ingredients){
   save(); updateShoppingList();
 }
 
-// Auto-add ingredients when opening recipe
-const originalOpenCook = openCook;
-openCook = () => {
-  originalOpenCook();
-  const r = recipeOf(cur);
-  if (r && r.ing.length) addToShopping(r.ing);
-};
 
 // Temporizador
 let timerInterval = null, timerRemaining = 0, timerTotal = 0;
@@ -689,7 +681,7 @@ function renderFilters(){
 function show(m){
   cur = m; $("dish").className = "dish"; $("dish").textContent = m.n;
   $("tag").textContent = (CATN[catOf(m)] || "Outros") + (favs.has(m.n) ? " ❤️" : "");
-  $("ok").hidden = false; $("rec").hidden = !recipeOf(m); $("msg").textContent = ""; $("go").textContent = "Outra sugestão";
+  $("rec").hidden = !recipeOf(m); $("msg").textContent = ""; $("go").textContent = "Outra sugestão";
 }
 function renderList(){
   const ul = $("list"); ul.textContent = ""; const meals = visible();
@@ -710,12 +702,12 @@ function pick(pool){
   pool = Array.isArray(pool) ? pool : visible();
   const nc = pool.filter(m => !cur || m.n !== cur.n);
   let p = nc.filter(m => !S.recent.includes(m.n)); if (!p.length) p = nc; if (!p.length) p = pool;
-  if (!p.length) { $("dish").className = "dish empty"; $("dish").textContent = "Não há pratos nesta categoria."; $("tag").textContent = ""; $("ok").hidden = true; $("rec").hidden = true; cur = null; return; }
+  if (!p.length) { $("dish").className = "dish empty"; $("dish").textContent = "Não há pratos nesta categoria."; $("tag").textContent = ""; $("rec").hidden = true; cur = null; return; }
   show(p[Math.floor(Math.random() * p.length)]);
 }
 $("randomMealBtn").onclick = () => pick(S.meals.filter(m => catOf(m) !== "sobremesas"));
 $("randomDessertBtn").onclick = () => pick(S.meals.filter(m => catOf(m) === "sobremesas"));
-$("rec").onclick = () => openCook();
+$("rec").onclick = () => { if (cur) { S.recent = [cur.n, ...S.recent.filter(n => n !== cur.n)].slice(0, 3); save(); } openCook(); };
 $("newTag").textContent = "";
 $("newTag").append(...Object.keys(CATN).map(k => { const o = document.createElement("option"); o.value = k; o.textContent = CATN[k]; return o; }));
 function addMeal(){
@@ -771,7 +763,6 @@ function drawGames(){
     li.append(mk("span", x.h + " " + (x.hs ?? "-") + " - " + (x.as ?? "-") + " " + x.a, "n"), mk("small", new Date(x.t).toLocaleDateString("pt-PT", {day: "numeric", month: "short"}))); rl.appendChild(li); });
 }
 $("refresh").onclick = () => { $("src").textContent = "A atualizar..."; loadLive(true); };
-$("gAdd").onclick = () => { const o = $("gO").value.trim(), t = $("gD").value; if (!o || !t) return; S.games.push({o, d: t}); save(); $("gO").value = ""; $("gD").value = ""; drawGames(); };
 
 // ===== Apostas =====
 const pl = b => b.r === "g" ? b.v * (b.o - 1) : b.r === "p" ? -b.v : 0;
@@ -798,6 +789,33 @@ function calc(){
   $("cR").textContent = "Odd total " + t.toFixed(2) + " · probabilidade implícita " + (100 / t).toFixed(1) + " %" + (v ? " · ganho potencial " + eur(v * t) + " (lucro " + eur(v * (t - 1)) + ")" : "");
 }
 $("cO").oninput = calc; $("cS").oninput = calc;
+let bf = "todas";
+function drawBets(){
+  const B = S.bets, done = B.filter(b => b.r !== "?"), prof = done.reduce((s, b) => s + pl(b), 0), st = done.reduce((s, b) => s + b.v, 0), w = done.filter(b => b.r === "g").length;
+  const mo = new Date().toISOString().slice(0, 7), spent = B.filter(b => b.d.slice(0, 7) === mo).reduce((s, b) => s + b.v, 0);
+  const box = $("st"); box.textContent = "";
+  [["Lucro", eur(prof), prof >= 0 ? "pos" : "neg"], ["Apostado", eur(st), ""], ["Acertos", done.length ? Math.round(w / done.length * 100) + " %" : "0 %", ""], ["Retorno", st ? Math.round(prof / st * 100) + " %" : "0 %", prof >= 0 ? "pos" : "neg"]]
+    .forEach(([l, v, c]) => { const t = mk("div"); t.append(mk("b", v, c), mk("span", l)); box.appendChild(t); });
+  $("lm").textContent = S.limit > 0 ? "Este mês: " + eur(spent) + " de " + eur(S.limit) + (spent > S.limit ? ". Limite ultrapassado." : ".") : "Este mês: " + eur(spent) + ". Sem limite definido.";
+  const fb = $("bf"); fb.textContent = "";
+  [["todas", "Todas (" + B.length + ")"], ["?", "Pendentes (" + B.filter(b => b.r === "?").length + ")"], ["g", "Ganhas (" + w + ")"], ["p", "Perdidas (" + (done.length - w) + ")"]].forEach(([k, l]) => {
+    const c = mk("button", l, "chip small"); c.setAttribute("aria-pressed", String(bf === k)); c.onclick = () => { bf = k; drawBets(); }; fb.appendChild(c); });
+  const ul = $("bl"); ul.textContent = ""; const L = B.filter(b => bf === "todas" || b.r === bf);
+  if (!L.length) { ul.appendChild(mk("li", "Ainda não há apostas registadas aqui.")); return; }
+  let last = "";
+  L.forEach(b => {
+    const m = b.d.slice(0, 7);
+    if (m !== last) { last = m; const tot = L.filter(x => x.d.slice(0, 7) === m), pr = tot.reduce((s, x) => s + pl(x), 0);
+      const h = mk("li", null, "mh"); h.append(mk("b", new Date(b.d).toLocaleDateString("pt-PT", {month: "long", year: "numeric"})), mk("span", tot.length + " apostas · " + (pr >= 0 ? "+" : "") + eur(pr), pr >= 0 ? "pos" : "neg")); ul.appendChild(h); }
+    const li = mk("li"); li.style.flexWrap = "wrap"; li.style.cursor = "default";
+    const est = b.r === "?" ? "pendente" : b.r === "g" ? "ganha, +" + eur(pl(b)) : "perdida, -" + eur(b.v);
+    li.append(mk("span", b.g, "n"), mk("small", new Date(b.d).toLocaleDateString("pt-PT", {day: "numeric", month: "short"}) + " · @" + b.o + " · " + eur(b.v) + " · " + est));
+    const r = mk("div", null, "row"); r.style.width = "100%";
+    [["g", "Ganha"], ["p", "Perdida"], ["?", "Pendente"]].forEach(([k, n]) => { if (b.r === k) return; const x = mk("button", n); x.onclick = () => { b.r = k; save(); drawBets(); }; r.appendChild(x); });
+    const x = mk("button", "×"); x.setAttribute("aria-label", "Remover aposta"); x.onclick = () => { S.bets = S.bets.filter(y => y !== b); save(); drawBets(); }; r.appendChild(x);
+    li.appendChild(r); ul.appendChild(li);
+  });
+}
 gameDay(); loadLive(false);
 renderFilters(); renderList();
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }

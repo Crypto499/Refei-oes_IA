@@ -1,4 +1,4 @@
-const C = "refeicoes-v3";
+const C = "refeicoes-v4";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(["./", "index.html", "apple-touch-icon.png"])).then(() => self.skipWaiting()));
 });
