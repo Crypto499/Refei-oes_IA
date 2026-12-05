@@ -160,6 +160,10 @@ a.quick-btn{text-decoration:none}
 .plate:has(#dish.start) #dish,.plate:has(#dish.start) .tag{display:none}
 #from{font:400 30px/1.3 "Pacifico","Segoe Script","Brush Script MT",cursive;color:var(--accent);margin-top:36px}
 .cv-tile{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/4;border-radius:8px;border:1px solid var(--line);background:var(--plate);margin-bottom:4px;font-size:13px;color:var(--muted);padding:6px}
+#mic{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:30;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:26px;box-shadow:0 4px 14px #0006;cursor:pointer}
+#mic.on{animation:pl 1s infinite}@keyframes pl{50%{transform:scale(1.12)}}
+#vb{position:fixed;right:16px;left:16px;max-width:440px;margin-left:auto;bottom:calc(144px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--plate);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 4px 18px #0005;font-size:15px}
+#vb small{display:block;color:var(--muted);margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -273,6 +277,8 @@ a.quick-btn{text-decoration:none}
 </main>
 <nav><button id="t0" aria-selected="true">Refeições</button><button id="t3" aria-selected="false">Vinhos</button><button id="t1" aria-selected="false">Benfica</button><button id="t2" aria-selected="false">Apostas</button></nav>
 
+<button id="mic" aria-label="Assistente de voz" title="Falar com o assistente">🎤</button>
+<div id="vb" hidden></div>
 <section id="cook" hidden role="dialog" aria-modal="true" aria-label="Receita">
   <div class="ch">
     <div>
@@ -296,7 +302,7 @@ a.quick-btn{text-decoration:none}
 </section>
 
 <script>
-const NAME = "Bruno";
+const NAME = "Sr. Bruno Guerreiro";
 const FROM = "Mike";
 const KEY = "jantar-v2";
 const FAV_KEY = "jantar-favs";
@@ -385,7 +391,7 @@ function save(){
 const $ = id => document.getElementById(id);
 let filter = "todos", cur = null, viewMode = "all"; // all, mains, desserts, favs
 
-$("hi").textContent = NAME ? "Olá, " + NAME + "!" : "Olá!";
+$("hi").textContent = NAME ? "Olá " + NAME : "Olá";
 const LUNCH = new Date().getHours() < 16;
 const BTN = LUNCH ? "Sugere-me um almoço" : "Sugere-me um jantar";
 $("ttl").textContent = LUNCH ? "O que almoçar hoje?" : "O que jantar hoje?";
@@ -999,6 +1005,43 @@ function covers(){
 }
 covers(); drawNews();
 gameDay(); loadLive(false);
+
+// ===== Assistente de voz (gratuito, sem IA externa) =====
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function say(t){ $("vb").hidden = false; $("vb").lastChild && 0; const b = $("vb"); b.textContent = ""; b.append(mk("small", vHeard ? "Ouvi: " + vHeard : ""), document.createTextNode(t));
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[\u{1F000}-\u{1FFFF}☀-➿]/gu, "")); u.lang = "pt-PT"; const v = speechSynthesis.getVoices().find(x => /^pt[-_]PT/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^pt/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {} }
+let vHeard = "";
+function sayStep(){ const g = pages[pi]; if (g) say(g.ing ? "Ingredientes: " + g.ing.join(", ") : g.t); }
+function handle(raw){
+  vHeard = raw; const s = norm(raw), cookOpen = !$("cook").hidden;
+  let m = s.match(/(\d+)\s*(min|hora)/);
+  if (/temporizador|alarme|cronometro/.test(s) && m) { const n = +m[1] * (m[2] === "hora" ? 60 : 1); clearInterval(timerInterval); timerRemaining = n * 60; timerTotal = timerRemaining; updateTimerDisplay(); $("timerPanel").classList.add("open"); $("timerStart").click(); return say("Temporizador de " + n + " minutos iniciado."); }
+  if (cookOpen && /seguinte|proximo passo|avanca|continua/.test(s)) { $("cNext").click(); return $("cook").hidden ? say("Receita concluída. Bom apetite!") : sayStep(); }
+  if (cookOpen && /anterior|volta|recua/.test(s)) { $("cPrev").click(); return sayStep(); }
+  if (cookOpen && /repete|outra vez|de novo/.test(s)) return sayStep();
+  if (/fecha|fechar|para a receita|terminar/.test(s) && cookOpen) { closeCook(); return say("Receita fechada."); }
+  if (/receita|ingredientes|como se faz|como faco/.test(s)) { if (!cur) return say("Ainda não escolhemos nenhum prato. Diz: sugere um jantar."); tab(0); $("rec").click(); sayStep(); return; }
+  if (/vinho/.test(s)) { tab(3); const L = wvisible(); if (!L.length) return say("Não encontrei vinhos."); const w = L[Math.floor(Math.random() * L.length)]; wshow(w); return say("Sugiro o vinho " + w.n + (w.r ? ", da região " + w.r : "") + ". " + (price(w) ? "Preço aproximado " + price(w).replace("≈", "cerca de") + "." : "")); }
+  if (/noticia/.test(s)) { tab(1); const c = news[nc]; if (!c || !c.items.length) return say("Ainda não tenho notícias carregadas. Tenta daqui a pouco."); return say("As manchetes: " + c.items.slice(0, 3).map(x => x.t.replace(/ - [^-]+$/, "")).join(". ")); }
+  if (/benfica|joga|jogo|proximo jogo/.test(s) && !/sugere|jantar|almoc/.test(s)) { const g = upcoming()[0]; if (!g) return say("Não tenho jogos do Benfica na lista."); const d = new Date(g.t); return say("O próximo jogo é " + g.h + " contra " + g.a + ", " + d.toLocaleDateString("pt-PT", {weekday: "long", day: "numeric", month: "long"}) + " às " + d.toLocaleTimeString("pt-PT", {hour: "2-digit", minute: "2-digit"}) + "."); }
+  if (/sugere|sugestao|jantar|almoc|comer|fome|prato|sobremesa/.test(s)) { tab(0); if (/sobremesa/.test(s)) pick(S.meals.filter(x => catOf(x) === "sobremesas")); else { const L = visible().filter(x => catOf(x) !== "sobremesas"); pick(L.length ? L : undefined); } return cur ? say("Sugiro " + cur.n + ". Queres a receita? Diz: mostra a receita.") : say("Não encontrei pratos."); }
+  if (/ola|bom dia|boa tarde|boa noite/.test(s)) return say("Olá " + NAME + "! Em que posso ajudar?");
+  say("Não percebi. Experimenta: sugere um jantar, mostra a receita, sugere um vinho, quando joga o Benfica, lê as notícias, ou temporizador de 10 minutos.");
+}
+let rec = null;
+$("mic").onclick = () => {
+  if (!SR) { vHeard = ""; return say("Este navegador não suporta reconhecimento de voz. Experimenta o Chrome no Android ou o Safari no iPhone."); }
+  if (rec) { try { rec.stop(); } catch (e) {} return; }
+  try { speechSynthesis.cancel(); } catch (e) {}
+  rec = new SR(); rec.lang = "pt-PT"; rec.interimResults = false; rec.maxAlternatives = 1;
+  rec.onstart = () => { $("mic").classList.add("on"); $("vb").hidden = false; $("vb").textContent = "A ouvir..."; };
+  rec.onresult = e => handle(e.results[0][0].transcript);
+  rec.onerror = e => { vHeard = ""; say(e.error === "not-allowed" ? "Preciso de permissão para usar o microfone." : e.error === "no-speech" ? "Não ouvi nada. Toca e fala outra vez." : "Não consegui ouvir. Tenta de novo."); };
+  rec.onend = () => { $("mic").classList.remove("on"); rec = null; };
+  try { rec.start(); } catch (e) { rec = null; }
+};
+$("vb").onclick = () => { $("vb").hidden = true; try { speechSynthesis.cancel(); } catch (e) {} };
 renderFilters(); renderList();
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
 
