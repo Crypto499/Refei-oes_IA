@@ -142,6 +142,21 @@ nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 va
 #bl li.mh{cursor:default;font-weight:600;justify-content:space-between;border-bottom:none;padding-top:18px}
 #bl li.mh span{font-weight:400;font-size:14px}
 #bf{margin-bottom:6px}
+.caps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+a.quick-btn{text-decoration:none}
+#nl li{align-items:flex-start;cursor:default}
+#nl a{color:var(--ink);text-decoration:none;flex:1}
+#wl li{cursor:pointer}
+#wf,#nf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:6px}
+#wf .chip,#nf .chip{flex:none;white-space:nowrap}
+.covers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.covers a{display:block;text-align:center;font-size:13px;color:var(--ink);text-decoration:none;font-weight:600}
+.covers img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--line);background:var(--plate);margin-bottom:4px}
+.news a{color:var(--ink);text-decoration:none}
+#emb{display:none}
+.plate:has(#dish.start){width:min(94vw,420px);border-color:transparent;background:transparent;box-shadow:none;padding:0;border-radius:28px;overflow:hidden;margin-top:14px}
+.plate:has(#dish.start) #emb{display:block;width:100%;height:100%;object-fit:contain;border-radius:28px}
+.plate:has(#dish.start) #dish,.plate:has(#dish.start) .tag{display:none}
 </style>
 </head>
 <body>
@@ -154,11 +169,13 @@ nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 va
   <div class="chips" id="filters" role="group" aria-label="Filtrar por tipo"></div>
 
   <div class="plate" aria-live="polite">
-    <div class="dish empty" id="dish">Toca no botão e deixa a sorte decidir.</div>
+    <img id="emb" src="emblema.jpg" alt="Emblema do Guerreiro" width="640" height="640">
+    <div class="dish empty start" id="dish">Toca no botão e deixa a sorte decidir.</div>
     <div class="tag" id="tag"></div>
   </div>
   <button class="btn go" id="go">Sugere-me um jantar</button>
   <button class="btn ok" id="rec" hidden>Ver receita passo a passo</button>
+  <p class="src" id="wt"></p>
     <p class="msg" id="msg"></p>
 
   <div class="quick-actions">
@@ -219,6 +236,10 @@ nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 va
     <section class="card"><div class="cm" id="nxd"></div><div class="big" id="nxt">A carregar jogos...</div><div class="cd" id="cd"></div></section>
     <p class="src" id="src"></p>
     <button class="btn ok" id="refresh" style="margin-top:0">Atualizar calendário</button>
+    <h2>Jornais desportivos</h2>
+    <div class="caps"><a class="quick-btn" href="https://www.record.pt/capas" target="_blank" rel="noopener">Record</a><a class="quick-btn" href="https://www.abola.pt" target="_blank" rel="noopener">A Bola</a><a class="quick-btn" href="https://www.ojogo.pt" target="_blank" rel="noopener">O Jogo</a></div>
+    <h2>Capas dos desportivos</h2><div class="covers" id="cv"></div>
+    <h2>Notícias</h2><div class="chips" id="nf"></div><p class="src" id="nsrc"></p><ul id="nl"></ul>
     <h2>Próximos jogos</h2><ul id="gl"></ul>
     <h2>Últimos resultados</h2><ul id="rl"></ul>
   </div>
@@ -235,8 +256,18 @@ nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 va
     <div class="add"><input id="lim" inputmode="decimal" placeholder="€ por mês (0 = sem limite)"><button id="limB">Guardar</button></div>
     <p class="from">Jogo responsável: aposta só o que podes perder. Linha Vida (SICAD): 1414.</p>
   </div>
+  <div class="pane" id="p3" hidden>
+    <h1>Vinhos</h1>
+    <section class="card"><div class="big" id="wn">Escolhe um vinho</div><div class="cm" id="wm">Toca num vinho da lista ou pede uma sugestão.</div><p class="src" id="wd"></p></section>
+    <button class="btn go" id="wgo" style="margin-top:12px">Sugere-me um vinho</button>
+    <div class="search-box"><input type="search" id="wq" placeholder="Pesquisar vinho, região ou casta" aria-label="Pesquisar vinhos"></div>
+    <div class="chips" id="wf" role="group" aria-label="Tipo de vinho"></div>
+    <ul id="wl"></ul>
+    <h2>Acrescentar vinho</h2>
+    <div class="add"><input id="wnN" placeholder="Nome do vinho" maxlength="70"><select id="wnT" aria-label="Tipo"></select><input id="wnR" placeholder="Região (ex: Douro)" maxlength="40"><input id="wnC" placeholder="Castas, notas ou com o que harmoniza" maxlength="120"><button id="wnB">Adicionar vinho</button></div>
+  </div>
 </main>
-<nav><button id="t0" aria-selected="true">Refeições</button><button id="t1" aria-selected="false">Benfica</button><button id="t2" aria-selected="false">Apostas</button></nav>
+<nav><button id="t0" aria-selected="true">Refeições</button><button id="t3" aria-selected="false">Vinhos</button><button id="t1" aria-selected="false">Benfica</button><button id="t2" aria-selected="false">Apostas</button></nav>
 
 <section id="cook" hidden role="dialog" aria-modal="true" aria-label="Receita">
   <div class="ch">
@@ -328,7 +359,7 @@ const DEFAULTS = [
   ["Travesseiros de Sintra","doce tradicional"],
 ];
 
-let S = {meals: DEFAULTS.map(([n,t]) => ({n,t})), recent: [], games: [], bets: [], limit: 0};
+let S = {meals: DEFAULTS.map(([n,t]) => ({n,t})), recent: [], games: [], bets: [], limit: 0, wines: [], wf: []};
 let favs = new Set();
 let shoppingList = [];
 
@@ -681,7 +712,7 @@ function renderFilters(){
 function show(m){
   cur = m; $("dish").className = "dish"; $("dish").textContent = m.n;
   $("tag").textContent = (CATN[catOf(m)] || "Outros") + (favs.has(m.n) ? " ❤️" : "");
-  $("rec").hidden = !recipeOf(m); $("msg").textContent = ""; $("go").textContent = "Outra sugestão";
+  $("rec").hidden = !recipeOf(m); $("msg").textContent = ""; $("go").textContent = "Outra sugestão"; wpair(m);
 }
 function renderList(){
   const ul = $("list"); ul.textContent = ""; const meals = visible();
@@ -816,6 +847,140 @@ function drawBets(){
     li.appendChild(r); ul.appendChild(li);
   });
 }
+
+// ===== Vinhos =====
+const WT = {tinto:"Tintos", branco:"Brancos", "rosé":"Rosés", espumante:"Espumantes", generoso:"Porto e Madeira"};
+const WINES = [
+["Quinta do Crasto Reserva Vinhas Velhas","tinto","Douro","Castas de vinhas velhas (Touriga Franca, Tinta Roriz, entre outras)","Carnes assadas e caça","€€€"],
+["Quinta do Vallado Reserva","tinto","Douro","Touriga Nacional, Touriga Franca","Carnes vermelhas e queijos curados","€€€"],
+["Niepoort Redoma Tinto","tinto","Douro","Multicasta de vinhas velhas","Carnes grelhadas e cozinha tradicional","€€€"],
+["Duorum Colheita","tinto","Douro","Touriga Franca, Touriga Nacional, Tinta Roriz","Carne de porco e assados","€€"],
+["Chryseia","tinto","Douro","Touriga Nacional, Touriga Franca","Carnes vermelhas e jantares especiais","€€€€"],
+["Quinta do Vale Meão","tinto","Douro","Touriga Nacional, Touriga Franca e outras","Carnes nobres","€€€€"],
+["Pintas","tinto","Douro","Multicasta de vinhas velhas","Pratos de caça e carnes","€€€€"],
+["Barca Velha","tinto","Douro","O ícone dos tintos portugueses, só em anos excecionais","Ocasiões muito especiais","€€€€€"],
+["Esporão Reserva Tinto","tinto","Alentejo","Aragonez, Trincadeira, Cabernet Sauvignon, Alicante Bouschet","Carne de porco preto e borrego","€€"],
+["Cartuxa Colheita","tinto","Alentejo","Aragonez, Trincadeira, Alicante Bouschet","Carnes assadas e queijos","€€"],
+["Pêra-Manca Tinto","tinto","Alentejo","Aragonez, Trincadeira","Jantares de celebração","€€€€€"],
+["Mouchão Tonel 3-4","tinto","Alentejo","Alicante Bouschet","Carnes de caça e assados","€€€€"],
+["Marquês de Borba Reserva","tinto","Alentejo","Multicasta","Carnes grelhadas","€€"],
+["Quinta dos Roques Touriga Nacional","tinto","Dão","Touriga Nacional","Carnes assadas e cogumelos","€€"],
+["Quinta da Pellada Tinto","tinto","Dão","Castas tradicionais do Dão","Cabrito e queijos","€€€"],
+["Casa de Santar Reserva","tinto","Dão","Touriga Nacional, Alfrocheiro, Jaen","Leitão e carnes assadas","€€"],
+["Luís Pato Vinha Pan","tinto","Bairrada","Baga","Leitão assado e carnes gordas","€€€€"],
+["Quinta das Bágeiras Garrafeira Tinto","tinto","Bairrada","Baga","Leitão, cozido e caça","€€€"],
+["Poço do Lobo Baga","tinto","Bairrada","Baga","Leitão e pratos de forno","€€"],
+["Quinta do Monte d'Oiro Reserva","tinto","Lisboa","Syrah","Carnes vermelhas e queijos","€€€"],
+["Palácio da Bacalhôa","tinto","Península de Setúbal","Cabernet Sauvignon, Merlot","Carnes vermelhas","€€€"],
+["Soalheiro Alvarinho","branco","Vinho Verde (Monção e Melgaço)","Alvarinho","Peixe, marisco e ostras","€€"],
+["Anselmo Mendes Muros Antigos","branco","Vinho Verde","Alvarinho","Peixe grelhado e arroz de marisco","€€"],
+["Quinta de Azevedo","branco","Vinho Verde","Loureiro, Arinto","Entradas, saladas e peixe","€"],
+["Casal Garcia","branco","Vinho Verde","Fresco e ligeiro","Aperitivos e petiscos","€"],
+["Esporão Reserva Branco","branco","Alentejo","Antão Vaz, Arinto, Roupeiro","Bacalhau e peixes assados","€€"],
+["Pêra-Manca Branco","branco","Alentejo","Arinto, Antão Vaz","Peixe nobre e marisco","€€€€"],
+["Quinta dos Carvalhais Encruzado","branco","Dão","Encruzado","Peixe no forno e aves","€€"],
+["Quinta da Pellada Encruzado","branco","Dão","Encruzado","Bacalhau e carnes brancas","€€€"],
+["Niepoort Redoma Branco","branco","Douro","Castas brancas do Douro","Peixe e marisco","€€€"],
+["Luís Pato Maria Gomes","branco","Bairrada","Fernão Pires (Maria Gomes)","Peixe e marisco","€€"],
+["Quinta de Chocapalha Arinto","branco","Lisboa","Arinto","Peixe grelhado e saladas","€€"],
+["Chablis Premier Cru","branco","Borgonha (França)","Chardonnay","Marisco e peixe com molhos","€€€€"],
+["Sancerre","branco","Loire (França)","Sauvignon Blanc","Queijo de cabra e peixe","€€€"],
+["Riesling Mosel","branco","Mosel (Alemanha)","Riesling","Pratos picantes e peixe","€€"],
+["Mateus Rosé","rosé","Portugal","Clássico, leve e fresco","Aperitivos e saladas","€"],
+["Casal Garcia Rosé","rosé","Vinho Verde","Fresco e frutado","Petiscos e saladas","€"],
+["Whispering Angel","rosé","Provença (França)","Grenache, Cinsault, Rolle","Aperitivos e peixe","€€€"],
+["Murganheira Bruto","espumante","Távora-Varosa","Método clássico","Aperitivo e peixe","€€"],
+["Quinta das Bágeiras Bruto Natural","espumante","Bairrada","Método clássico","Leitão e frituras","€€€"],
+["Raposeira Reserva Bruto","espumante","Távora-Varosa","Método clássico","Aperitivos e celebrações","€"],
+["Moët & Chandon Impérial","espumante","Champagne (França)","Pinot Noir, Meunier, Chardonnay","Celebrações e marisco","€€€€"],
+["Taittinger Brut Réserve","espumante","Champagne (França)","Chardonnay, Pinot Noir, Meunier","Aperitivo e ostras","€€€€"],
+["Prosecco DOC","espumante","Itália","Glera","Aperitivo e sobremesas leves","€"],
+["Taylor's Late Bottled Vintage","generoso","Porto","Castas do Douro","Chocolate e queijo azul","€€"],
+["Fonseca Bin 27","generoso","Porto","Reserva Ruby","Chocolate e sobremesas intensas","€€"],
+["Graham's 20 Anos Tawny","generoso","Porto","Tawny envelhecido","Tarte de amêndoa e frutos secos","€€€€"],
+["Ramos Pinto Tawny 10 Anos","generoso","Porto","Tawny","Pastel de nata e sobremesas de ovos","€€€"],
+["Niepoort Colheita","generoso","Porto","Tawny de uma só colheita","Queijos e sobremesas","€€€"],
+["Porto Branco Reserva","generoso","Porto","Castas brancas","Aperitivo, a solo ou com tónica","€€"],
+["Porto Vintage (Dow's)","generoso","Porto","Vintage de ano declarado","Queijo Stilton e ocasiões únicas","€€€€€"],
+["Moscatel de Setúbal Alambre","generoso","Setúbal","Moscatel de Setúbal","Sobremesas de ovos e queijadas","€€€"],
+["Madeira Blandy's Malmsey 10 Anos","generoso","Madeira","Malvasia","Bolo de mel e chocolate","€€€"],
+["Marqués de Riscal Reserva","tinto","Rioja (Espanha)","Tempranillo","Carnes assadas e queijos","€€"],
+["Muga Reserva","tinto","Rioja (Espanha)","Tempranillo, Garnacha","Cabrito e carnes vermelhas","€€"],
+["Pesquera Crianza","tinto","Ribera del Duero (Espanha)","Tempranillo","Carnes grelhadas","€€"],
+["Vega Sicilia Único","tinto","Ribera del Duero (Espanha)","Tempranillo, Cabernet Sauvignon","Ocasiões únicas","€€€€€"],
+["Château Lynch-Bages","tinto","Pauillac, Bordéus (França)","Cabernet Sauvignon, Merlot","Carnes vermelhas e queijos curados","€€€€€"],
+["Barolo DOCG","tinto","Piemonte (Itália)","Nebbiolo","Carnes de caça e trufas","€€€€"],
+["Chianti Classico Riserva","tinto","Toscana (Itália)","Sangiovese","Massas com carne e assados","€€€"],
+["Catena Malbec","tinto","Mendoza (Argentina)","Malbec","Bife e churrasco","€€"],
+["Opus One","tinto","Napa Valley (EUA)","Cabernet Sauvignon e outras castas bordalesas","Ocasiões únicas","€€€€€"]
+];
+WINES.forEach(([n,t,r,c,h,pr]) => { if (!S.wines.some(w => w.n === n)) S.wines.push({n, t, r, c, h, p: pr}); });
+let wc = "todos";
+const PAIR = {carne:"tinto", peixe:"branco", sopas:"branco", saladas:"branco", vegetariano:"branco", petiscos:"espumante", sobremesas:"generoso"};
+function wpair(m){
+  const pool = S.wines.filter(w => w.t === PAIR[catOf(m)]); if (!pool.length) { $("wt").textContent = ""; return; }
+  let h = 0; for (const ch of m.n) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const w = pool[h % pool.length]; $("wt").textContent = "🍷 Sugestão de vinho: " + w.n + (w.r ? " (" + w.r + ")" : "");
+}
+function wshow(w){ $("wn").textContent = w.n; $("wm").textContent = (WT[w.t] || "Vinho") + (w.r ? " · " + w.r : "") + (w.p ? " · " + w.p : "");
+  $("wd").textContent = [w.c, w.h && "Harmoniza com: " + w.h].filter(Boolean).join(". "); }
+function wvisible(){
+  const q = $("wq").value.trim().toLowerCase();
+  return S.wines.filter(w => (wc === "todos" || (wc === "favoritos" ? S.wf.includes(w.n) : w.t === wc)) && (!q || [w.n, w.r, w.c, w.h].join(" ").toLowerCase().includes(q)));
+}
+function drawWines(){
+  const fb = $("wf"); fb.textContent = "";
+  ["todos","favoritos",...Object.keys(WT)].forEach(k => { const c = mk("button", k === "todos" ? "Todos" : k === "favoritos" ? "Favoritos ❤️" : WT[k], "chip small");
+    c.setAttribute("aria-pressed", String(wc === k)); c.onclick = () => { wc = k; drawWines(); }; fb.appendChild(c); });
+  const ul = $("wl"); ul.textContent = ""; const L = wvisible();
+  if (!L.length) { ul.appendChild(mk("li", "Nenhum vinho encontrado.")); return; }
+  L.forEach(w => { const li = mk("li"), fav = S.wf.includes(w.n);
+    const nm = mk("span", w.n, "n"); li.append(nm, mk("small", w.p || ""));
+    const f = mk("button", fav ? "❤️" : "🤍", "fav-btn"); f.setAttribute("aria-label", "Favorito"); f.onclick = e => { e.stopPropagation(); S.wf = fav ? S.wf.filter(x => x !== w.n) : S.wf.concat(w.n); save(); drawWines(); };
+    const d = mk("button", "×", "del"); d.setAttribute("aria-label", "Remover " + w.n); d.onclick = e => { e.stopPropagation(); S.wines = S.wines.filter(x => x !== w); save(); drawWines(); };
+    li.onclick = () => { wshow(w); window.scrollTo({top: 0, behavior: "smooth"}); }; li.append(f, d); ul.appendChild(li); });
+}
+$("wgo").onclick = () => { const L = wvisible(); if (L.length) wshow(L[Math.floor(Math.random() * L.length)]); };
+$("wq").addEventListener("input", drawWines);
+$("wnT").append(...Object.keys(WT).map(k => { const o = mk("option", WT[k]); o.value = k; return o; }));
+$("wnB").onclick = () => { const n = $("wnN").value.trim(); if (!n) { $("wnN").focus(); return; }
+  S.wines.unshift({n, t: $("wnT").value, r: $("wnR").value.trim(), c: $("wnC").value.trim(), h: "", p: ""}); save(); ["wnN","wnR","wnC"].forEach(i => { $(i).value = ""; }); drawWines(); };
+
+// ===== Notícias =====
+const NEWS = {benfica:["Benfica","https://news.google.com/rss/search?q=Benfica&hl=pt-PT&gl=PT&ceid=PT:pt-150"],
+  portugal:["Portugal","https://news.google.com/rss/headlines/section/topic/NATION?hl=pt-PT&gl=PT&ceid=PT:pt-150"],
+  mundo:["Mundo","https://news.google.com/rss/headlines/section/topic/WORLD?hl=pt-PT&gl=PT&ceid=PT:pt-150"]};
+let nc = "benfica", news = {};
+try { news = JSON.parse(localStorage.getItem("news-cache")) || {}; } catch (e) {}
+function ago(d){ const t = new Date(String(d).replace(" ", "T") + "Z").getTime(); if (!t) return ""; const m = Math.round((Date.now() - t) / 6e4); return m < 60 ? "há " + Math.max(m, 1) + " min" : m < 1440 ? "há " + Math.round(m / 60) + " h" : "há " + Math.round(m / 1440) + " d"; }
+function drawNews(){
+  const fb = $("nf"); fb.textContent = "";
+  Object.keys(NEWS).forEach(k => { const c = mk("button", NEWS[k][0], "chip small"); c.setAttribute("aria-pressed", String(nc === k)); c.onclick = () => { nc = k; drawNews(); loadNews(false); }; fb.appendChild(c); });
+  const ul = $("nl"); ul.textContent = ""; const c = news[nc];
+  (c ? c.items : []).forEach(x => { const li = mk("li"), a = mk("a", x.t); a.href = x.l; a.target = "_blank"; a.rel = "noopener"; li.append(a, mk("small", ago(x.d))); ul.appendChild(li); });
+}
+async function loadNews(force){
+  const c = news[nc]; if (!force && c && Date.now() - c.t < 30 * 6e4) { $("nsrc").textContent = "Títulos do Google Notícias. Toca para ler no site original."; drawNews(); return; }
+  $("nsrc").textContent = "A carregar notícias...";
+  try { const j = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(NEWS[nc][1])).then(r => r.json()); if (j.status !== "ok") throw 0;
+    news[nc] = {t: Date.now(), items: j.items.slice(0, 10).map(x => ({t: x.title, l: x.link, d: x.pubDate}))}; try { localStorage.setItem("news-cache", JSON.stringify(news)); } catch (e) {}
+    $("nsrc").textContent = "Títulos do Google Notícias. Toca para ler no site original.";
+  } catch (e) { $("nsrc").textContent = "Não consegui carregar as notícias agora." + (c ? " A mostrar as últimas guardadas." : ""); }
+  drawNews();
+}
+function tab(i){ [0,1,2,3].forEach(k => { $("p" + k).hidden = k !== i; $("t" + k).setAttribute("aria-selected", String(k === i)); });
+  if (i === 1) { drawGames(); loadLive(false); loadNews(false); } if (i === 2) drawBets(); if (i === 3) drawWines(); window.scrollTo(0, 0); }
+$("t3").onclick = () => tab(3);
+$("refresh").onclick = () => { $("src").textContent = "A atualizar..."; loadLive(true); loadNews(true); };
+const PAPERS = [["A Bola","a_bola","https://www.frontpages.com/a-bola/"],["Record","record","https://www.record.pt/capas"],["O Jogo","o_jogo","https://www.ojogo.pt"]];
+function covers(){
+  const box = $("cv"); if (!box || box.childElementCount) return;
+  const day = o => { const d = new Date(Date.now() - o * 864e5); return d.getFullYear() + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0"); };
+  PAPERS.forEach(([n, s, l]) => { const a = mk("a"), im = new Image(); a.href = l; a.target = "_blank"; a.rel = "noopener"; im.alt = "Capa " + n; let t = 0;
+    im.onerror = () => { if (++t < 3) im.src = "https://img.kiosko.net/" + day(t) + "/pt/" + s + ".750.jpg"; else im.remove(); };
+    im.src = "https://img.kiosko.net/" + day(0) + "/pt/" + s + ".750.jpg"; a.append(im, document.createTextNode(n)); box.appendChild(a); });
+}
+covers(); drawNews();
 gameDay(); loadLive(false);
 renderFilters(); renderList();
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
